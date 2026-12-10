@@ -161,9 +161,15 @@
           </button>
           <button
             type="submit"
-            class="bg-cyan-600 text-white px-6 py-2 rounded-md hover:bg-cyan-700 transition"
+            :disabled="isSubmitting"
+            class="bg-cyan-600 text-white px-6 py-2 rounded-md hover:bg-cyan-700 transition disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center"
           >
-            Simpan
+            <svg v-if="isSubmitting" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+              xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+            </svg>
+            {{ isSubmitting ? 'Menyimpan...' : 'Simpan' }}
           </button>
         </div>
       </form>
@@ -175,6 +181,8 @@
 import { ref } from "vue";
 
 const emit = defineEmits(["close", "submit-online"]);
+
+const isSubmitting = ref(false);
 
 const form = reactive({
   platform: "",
@@ -190,7 +198,9 @@ const form = reactive({
 });
 
 function submitForm() {
-  emit('submit-online', {...form});
+  if (isSubmitting.value) return;
+  isSubmitting.value = true;
+  emit('submit-online', { ...form }, () => { isSubmitting.value = false; });
 }
 </script>
 

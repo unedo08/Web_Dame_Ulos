@@ -41,9 +41,14 @@
             Remember me
           </div>
 
-          <button class="mt-4 w-full bg-[#BD9E77] text-white py-2 rounded-md
-                   hover:bg-[#a08c6a] transition">
-            Sign In
+          <button type="submit" :disabled="isSubmitting"
+            class="mt-4 w-full bg-[#BD9E77] text-white py-2 rounded-md hover:bg-[#a08c6a] transition disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center">
+            <svg v-if="isSubmitting" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+              xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+            </svg>
+            {{ isSubmitting ? "Memproses..." : "Sign In" }}
           </button>
         </form>
       </div>
@@ -77,6 +82,7 @@ const password = ref("");
 const rememberMe = ref(false);
 const errorMessage = ref("");
 const fieldErrors = ref({ email: "", password: "" });
+const isSubmitting = ref(false);
 const router = useRouter();
 const url = ref("");
 
@@ -85,6 +91,7 @@ onMounted(() => {
 });
 
 const handleLogin = async () => {
+  if (isSubmitting.value) return;
   fieldErrors.value = {
     email: email.value.trim() ? "" : "email wajib diisi.",
     password: password.value ? "" : "password wajib diisi.",
@@ -95,6 +102,7 @@ const handleLogin = async () => {
     return;
   }
 
+  isSubmitting.value = true;
   try {
     sessionStorage.clear();
     const res = await axios.post(`${url.value}/api/login`, {
@@ -113,6 +121,7 @@ const handleLogin = async () => {
     localStorage.setItem("auth_token", res.data.token);
     localStorage.setItem("expired_at", expiresAt);
 
+    isSubmitting.value = false;
     router.push("/beranda");
   } catch (error) {
     const status = error?.response?.status;
@@ -121,6 +130,8 @@ const handleLogin = async () => {
     } else {
       errorMessage.value = "Tidak dapat memproses login saat ini. Silakan coba lagi.";
     }
+  } finally {
+    isSubmitting.value = false;
   }
 };
 

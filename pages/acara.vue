@@ -28,7 +28,10 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-if="pagination.length === 0">
+            <tr v-if="isLoadingData">
+              <td colspan="8"><TableLoadingState /></td>
+            </tr>
+            <tr v-else-if="pagination.length === 0">
               <td colspan="8">
                 <EmptyState
                   :search-query="searchQuery"
@@ -146,8 +149,8 @@
           <div class="mb-4">
             <label for="acara_nama" class="block text-sm font-medium text-gray-700">Nama Acara <span
                 class="required">*</span></label>
-            <input v-model="newProduct.acara_nama" type="text" id="acara_nama"
-              class="mt-1 block w-full border border-gray-300 pl-3 bg-[#FDFDFF] rounded-md shadow-sm h-[41px]"
+            <input ref="acaraNameInput" v-model="newProduct.acara_nama" type="text" id="acara_nama"
+              class="mt-1 block w-full border border-gray-300 pl-3 bg-[#FDFDFF] rounded-md shadow-sm h-[41px] focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500"
               placeholder="Masukkan Nama Acara" required />
             <p v-if="errors.acara_nama" class="text-red-500 text-sm mt-1">
               {{ errors.acara_nama }}
@@ -169,8 +172,13 @@
               class="mr-4 px-4 py-2 bg-[#D8D8D8] text-gray-800 rounded-md hover:bg-[#D8D8D8]">
               Batal
             </button>
-            <button type="submit" class="px-4 py-2 bg-[#1C9DBD] text-white rounded-md hover:bg-[#1C9DBD]">
-              Simpan
+            <button type="submit" :disabled="isSubmitting" class="px-4 py-2 bg-[#1C9DBD] text-white rounded-md hover:bg-[#1C9DBD] disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center">
+              <svg v-if="isSubmitting" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+              </svg>
+              {{ isSubmitting ? "Menyimpan..." : "Simpan" }}
             </button>
           </div>
         </form>
@@ -257,8 +265,13 @@
           <button @click="closeEditModal" class="px-4 py-2 bg-gray-300 rounded">
             Batal
           </button>
-          <button @click="submitEdit" class="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600">
-            Submit
+          <button @click="submitEdit" :disabled="isSubmittingEdit" class="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600 disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center">
+            <svg v-if="isSubmittingEdit" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+              xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+            </svg>
+            {{ isSubmittingEdit ? "Menyimpan..." : "Submit" }}
           </button>
         </div>
 
@@ -268,6 +281,7 @@
 </template>
 
 <script setup>
+import { ref } from "vue";
 import {
   CheckCircleIcon,
   ArrowDownTrayIcon,
@@ -276,6 +290,7 @@ import {
 } from "@heroicons/vue/24/solid";
 
 import { useAcara } from "~/composables/useAcara";
+import { useFocusOnOpen } from "@/composables/useFocusOnOpen";
 
 const {
   searchQuery,
@@ -292,6 +307,9 @@ const {
   isModalOpen,
   isModalPrintOpen,
   isEditModalOpen,
+  isSubmitting,
+  isSubmittingEdit,
+  isLoadingData,
 
   newProduct,
   errors,
@@ -322,6 +340,9 @@ const {
   handlePrint,
 
 } = useAcara();
+
+const acaraNameInput = ref(null);
+useFocusOnOpen(isModalOpen, acaraNameInput);
 </script>
 
 <style scoped src="~/assets/css/acara.css"></style>

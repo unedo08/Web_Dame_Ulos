@@ -68,7 +68,10 @@
                 </tbody>
             </table>
 
-            <div v-if="filteredData.length === 0" class="jp-empty">
+            <div v-if="isFetching" class="jp-empty table-loading-container">
+                <TableLoadingState />
+            </div>
+            <div v-else-if="filteredData.length === 0" class="jp-empty">
                 <EmptyState
                     :search-query="search"
                     title="Data pengeluaran tidak ditemukan"
@@ -186,7 +189,7 @@
                         </span>
                     </label>
 
-                    <input v-model="form.jenis_pengeluaran_nama" type="text" placeholder="Masukkan nama pengeluaran"
+                    <input ref="autoFocusField" v-model="form.jenis_pengeluaran_nama" type="text" placeholder="Masukkan nama pengeluaran"
                         class="jp-input" />
                     <label class="jp-label jp-label-status">
                         Status
@@ -217,11 +220,14 @@
                         Batal
                     </button>
 
-                    <button class="jp-btn-simpan" :disabled="!form.jenis_pengeluaran_nama.trim() || isLoading"
+                    <button class="jp-btn-simpan inline-flex items-center justify-center" :disabled="!form.jenis_pengeluaran_nama.trim() || isLoading"
                         @click="handleSave">
-
+                        <svg v-if="isLoading" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+                        </svg>
                         {{ isLoading ? "Menyimpan..." : "Simpan" }}
-
                     </button>
                 </div>
             </div>
@@ -230,6 +236,7 @@
 </template>
 
 <script setup>
+import { ref } from "vue";
 import "@/assets/css/pengeluaran-setting.css";
 
 import Swal from "sweetalert2";
@@ -241,6 +248,7 @@ import {
 } from "@heroicons/vue/24/outline";
 
 import { useJenisPengeluaran } from "@/composables/useJenisPengeluaran";
+import { useFocusOnOpen } from "@/composables/useFocusOnOpen";
 
 const {
     search,
@@ -248,6 +256,7 @@ const {
     itemsPerPage,
     isModalOpen,
     isLoading,
+    isFetching,
     form,
     filteredData,
     paginatedData,
@@ -266,6 +275,9 @@ const {
     statusLabel,
     getDisplayDate,
 } = useJenisPengeluaran();
+
+const autoFocusField = ref(null);
+useFocusOnOpen(isModalOpen, autoFocusField);
 
 await fetchData();
 
@@ -291,8 +303,8 @@ async function handleSave() {
 async function confirmDelete(item) {
   const { default: Swal } = await import("sweetalert2");
   const result = await Swal.fire({
-    title: "Hapus Jenis Pengeluaran?",
-    text: `"${item.jenis_pengeluaran_nama}" akan dihapus.`,
+    title: "Hapus Data Jenis Pengeluaran?",
+    html: `Data jenis pengeluaran "<strong>${item.jenis_pengeluaran_nama}</strong>" akan dihapus permanen dan tidak dapat dibatalkan.`,
     icon: "warning",
     showCancelButton: true,
     confirmButtonColor: "#d33",

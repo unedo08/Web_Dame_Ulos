@@ -96,7 +96,12 @@
             Batal
           </button>
           <button type="button" @click="submitForm" :disabled="isSubmittingEdit"
-            class="bg-cyan-600 text-white px-6 py-2 rounded-md hover:bg-cyan-700 transition disabled:bg-gray-400">
+            class="bg-cyan-600 text-white px-6 py-2 rounded-md hover:bg-cyan-700 transition disabled:bg-gray-400 disabled:cursor-not-allowed inline-flex items-center justify-center">
+            <svg v-if="isSubmittingEdit" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+              xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+            </svg>
             {{ isSubmittingEdit ? 'Menyimpan...' : 'Simpan' }}
           </button>
         </div>
@@ -108,6 +113,7 @@
 <script setup>
 import { ref, watch, onMounted } from 'vue';
 import Swal from 'sweetalert2';
+import { transitionAfterSubmit } from '~/utils/submitTransition';
 import { useRuntimeConfig } from "#imports";
 const { $api } = useNuxtApp();
 const url = ref("");
@@ -206,33 +212,36 @@ const loadData = async () => {
 };
 
 const submitForm = async () => {
+  if (isSubmittingEdit.value) return;
+
+  const requiredTextFields = [
+    form.value.barangentry_nama,
+    form.value.barangentry_warna,
+    form.value.barangentry_nama_penenun,
+    form.value.barangentry_nama_panirat,
+    form.value.barangentry_dryer,
+  ];
+  const requiredPriceFields = [
+    formattedModal.value,
+    formattedPriceTag.value,
+    formattedHargaNet.value,
+  ];
+
+  if (
+    requiredTextFields.some((value) => !String(value ?? '').trim()) ||
+    requiredPriceFields.some((value) => !value.trim())
+  ) {
+    await Swal.fire(
+      'Field wajib belum lengkap',
+      'Lengkapi semua field wajib sebelum menyimpan.',
+      'warning'
+    );
+    return;
+  }
+
+  const startedAt = Date.now();
   isSubmittingEdit.value = true;
   try {
-    const requiredTextFields = [
-      form.value.barangentry_nama,
-      form.value.barangentry_warna,
-      form.value.barangentry_nama_penenun,
-      form.value.barangentry_nama_panirat,
-      form.value.barangentry_dryer,
-    ];
-    const requiredPriceFields = [
-      formattedModal.value,
-      formattedPriceTag.value,
-      formattedHargaNet.value,
-    ];
-
-    if (
-      requiredTextFields.some((value) => !String(value ?? '').trim()) ||
-      requiredPriceFields.some((value) => !value.trim())
-    ) {
-      await Swal.fire(
-        'Field wajib belum lengkap',
-        'Lengkapi semua field wajib sebelum menyimpan.',
-        'warning'
-      );
-      return;
-    }
-
     const payload = {
       barangentry_code_id: String(form.value.barangentry_code_id),
       barangentry_nama: form.value.barangentry_nama,
@@ -248,10 +257,14 @@ const submitForm = async () => {
       barangentry_jumlah_barang: form.value.barangentry_jumlah_barang,
     }
     await $api.put(`${url.value}/api/entrybarang/ready-stock-desc/${props.id}`, payload);
+    await transitionAfterSubmit(startedAt, () => {
+      isSubmittingEdit.value = false;
+      emit('saved');
+      closeModal();
+    });
     await Swal.fire("Berhasil", "Data berhasil disimpan!", "success");
-    emit('saved');
-    closeModal();
   } catch (err) {
+    isSubmittingEdit.value = false;
     Swal.fire("Gagal", "Gagal menyimpan data!", "error");
   } finally {
     isSubmittingEdit.value = false;

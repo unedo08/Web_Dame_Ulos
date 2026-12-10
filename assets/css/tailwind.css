@@ -5,6 +5,12 @@
 
 @import "tailwindcss";
 
+.table-loading-container {
+  width: 100%;
+  min-width: 0 !important;
+  box-sizing: border-box;
+}
+
 input.search-box,
 input[placeholder*="Cari"]:not(.cl-search-input):not(.cd-search-input):not(.bk-search-input):not(.pm-search-input):not(.dv-search-input):not(.jp-search-input):not(.sd-search-input):not(.keuangan-search-input),
 input[placeholder*="Search"]:not(.cl-search-input):not(.cd-search-input):not(.bk-search-input):not(.pm-search-input):not(.dv-search-input):not(.jp-search-input):not(.sd-search-input):not(.keuangan-search-input) {
@@ -1558,5 +1564,81 @@ select:not(.cl-perpage-select):not(.cd-perpage-select):not(.staff-per-page):not(
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
+  }
+}
+
+/* Smooth modal & feedback popup transitions */
+@keyframes smoothPopupIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes smoothPopupOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+@keyframes smoothBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.swal2-container.swal2-backdrop-show {
+  animation: smoothBackdropIn 0.2s ease-out !important;
+}
+
+.swal2-popup.swal2-show {
+  animation: smoothPopupIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.swal2-popup.swal2-hide {
+  animation: smoothPopupOut 0.16s ease-in forwards !important;
+}
+
+.swal2-icon.swal2-warning.swal2-icon-show,
+.bk-confirm-delete-icon-wrap {
+  animation: swal2-animate-error-icon 0.5s !important;
+}
+
+:is(
+  .form-modal-container,
+  .bk-modal,
+  .pm-modal,
+  .dv-modal,
+  .sd-modal,
+  .jp-modal,
+  .staff-modal,
+  .packaging-modal
+) {
+  animation: smoothPopupIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (max-width: 767px) {
+  :is(.fixed.inset-0, [class*="modal"][class*="overlay"], .er-overlay, [role="dialog"])
+    > :not(script):not(style) .bk-modal-footer.bk-view-footer {
+    display: flex !important;
+    grid-template-columns: none !important;
+    justify-content: flex-end !important;
+  }
+
+  :is(.fixed.inset-0, [class*="modal"][class*="overlay"], .er-overlay, [role="dialog"])
+    > :not(script):not(style) .bk-modal-footer.bk-view-footer > button {
+    width: auto !important;
   }
 }

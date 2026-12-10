@@ -46,7 +46,7 @@
                 </thead>
                 <tbody>
                     <tr v-if="isLoading">
-                        <td colspan="8" style="text-align:center;padding:32px;color:#9ca3af">Memuat data...</td>
+                        <td colspan="8"><TableLoadingState /></td>
                     </tr>
                     <tr v-else-if="filteredData.length === 0" class="bk-empty-row">
                         <td colspan="8">
@@ -215,7 +215,12 @@
 
                 <div class="bk-modal-footer form-add-actions">
                     <button class="bk-btn-cancel" @click="closeTambah">Batal</button>
-                    <button class="bk-btn-save" :disabled="isSubmitting" @click="submitTambah">
+                    <button class="bk-btn-save inline-flex items-center justify-center" :disabled="isSubmitting" @click="submitTambah">
+                        <svg v-if="isSubmitting" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+                        </svg>
                         {{ isSubmitting ? "Menyimpan..." : "Simpan" }}
                     </button>
                 </div>
@@ -251,7 +256,12 @@
 
                 <div class="bk-modal-footer form-add-actions">
                     <button class="bk-btn-cancel" @click="closeEdit">Batal</button>
-                    <button class="bk-btn-save" :disabled="isSavingEdit || isEditInvalid" @click="submitEdit">
+                    <button class="bk-btn-save inline-flex items-center justify-center" :disabled="isSavingEdit || isEditInvalid" @click="submitEdit">
+                        <svg v-if="isSavingEdit" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+                        </svg>
                         {{ isSavingEdit ? "Menyimpan..." : "Selesai" }}
                     </button>
                 </div>
@@ -335,7 +345,7 @@
                         </table>
                     </div>
                 </div>
-                <div class="bk-modal-footer">
+                <div class="bk-modal-footer bk-view-footer">
                     <button class="bk-btn-save" @click="closeView">Tutup</button>
                 </div>
             </div>

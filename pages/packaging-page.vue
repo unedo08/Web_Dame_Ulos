@@ -40,7 +40,10 @@
         </thead>
 
         <tbody>
-          <tr v-if="pagination.length === 0">
+          <tr v-if="isLoadingData">
+            <td colspan="10"><TableLoadingState /></td>
+          </tr>
+          <tr v-else-if="pagination.length === 0">
             <td colspan="10">
               <EmptyState
                 :search-query="searchQuery"
@@ -238,6 +241,7 @@ const {
   searchQuery,
   currentPage,
   itemsPerPage,
+  isLoadingData,
   isModalOpen,
   selectedPengiriman,
   selectedBarang,

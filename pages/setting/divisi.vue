@@ -104,7 +104,10 @@
 
             </table>
 
-            <div v-if="filteredData.length === 0" class="dv-empty">
+            <div v-if="isFetching" class="dv-empty table-loading-container">
+                <TableLoadingState />
+            </div>
+            <div v-else-if="filteredData.length === 0" class="dv-empty">
                 <EmptyState
                     :search-query="search"
                     title="Data divisi tidak ditemukan"
@@ -210,7 +213,7 @@
 
                     </label>
 
-                    <input v-model="form.divisi_nama" type="text" placeholder="Masukkan nama divisi" class="dv-input" />
+                    <input ref="autoFocusField" v-model="form.divisi_nama" type="text" placeholder="Masukkan nama divisi" class="dv-input" />
 
                     <label class="dv-label dv-label-status">
                         Status
@@ -255,16 +258,13 @@
                         Batal
                     </button>
 
-                    <button class="dv-btn-simpan" :disabled="!form.divisi_nama.trim() || isLoading" @click="handleSave">
-
-                        {{
-                            isLoading
-                                ? "Loading..."
-                                : form.divisi_id
-                                    ? "Simpan"
-                                    : "                                    Simpan"
-                        }}
-
+                    <button class="dv-btn-simpan inline-flex items-center justify-center" :disabled="!form.divisi_nama.trim() || isLoading" @click="handleSave">
+                        <svg v-if="isLoading" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+                        </svg>
+                        {{ isLoading ? "Menyimpan..." : "Simpan" }}
                     </button>
 
                 </div>
@@ -277,6 +277,7 @@
 </template>
 
 <script setup>
+import { ref } from "vue";
 import "@/assets/css/divisi-setting.css";
 
 import Swal from "sweetalert2";
@@ -288,6 +289,7 @@ import {
 } from "@heroicons/vue/24/outline";
 
 import { useDivisi } from "@/composables/useDivisi";
+import { useFocusOnOpen } from "@/composables/useFocusOnOpen";
 
 const {
     search,
@@ -295,6 +297,7 @@ const {
     itemsPerPage,
     isModalOpen,
     isLoading,
+    isFetching,
     form,
     filteredData,
     paginatedData,
@@ -313,6 +316,9 @@ const {
     statusLabel,
     getDisplayDate,
 } = useDivisi();
+
+const autoFocusField = ref(null);
+useFocusOnOpen(isModalOpen, autoFocusField);
 
 await fetchData();
 
@@ -336,7 +342,7 @@ async function confirmDelete(item) {
     const { default: Swal } = await import("sweetalert2");
     const result = await Swal.fire({
         title: "Hapus Data Divisi?",
-        text: `"${item.divisi_nama}" akan dihapus.`,
+        html: `Data divisi "<strong>${item.divisi_nama}</strong>" akan dihapus permanen dan tidak dapat dibatalkan.`,
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#d33",

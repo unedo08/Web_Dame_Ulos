@@ -23,7 +23,7 @@
       <template v-else-if="type === 'priceTag'">
         <div class="mb-4">
           <textarea ref="priceTagInput" v-model="barcodeInput" @input="handleInputPriceTag"
-            class="w-full border rounded px-3 py-2" autofocus rows="4"
+            class="price-tag-input w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500" autofocus rows="4"
             placeholder="Scan or enter barcodes, separated by commas"></textarea>
         </div>
 

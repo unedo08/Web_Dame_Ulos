@@ -140,9 +140,13 @@
           </button>
 
           <button type="button" @click="submitForm" :disabled="isSubmitting"
-            class="bg-cyan-600 text-white px-6 py-2 rounded-md hover:bg-cyan-700 transition disabled:bg-gray-400">
-            <span v-if="!isSubmitting">Simpan</span>
-            <span v-else>Memproses...</span>
+            class="bg-cyan-600 text-white px-6 py-2 rounded-md hover:bg-cyan-700 transition disabled:bg-gray-400 disabled:cursor-not-allowed inline-flex items-center justify-center">
+            <svg v-if="isSubmitting" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+              xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+            </svg>
+            {{ isSubmitting ? 'Menyimpan...' : 'Simpan' }}
           </button>
         </div>
       </form>
@@ -154,6 +158,7 @@
 import { reactive, ref, computed, onMounted } from "vue";
 import { useRuntimeConfig } from "#imports";
 import Swal from "sweetalert2";
+import { transitionAfterSubmit } from "~/utils/submitTransition";
 
 const { $api } = useNuxtApp();
 
@@ -238,6 +243,7 @@ async function submitForm() {
     return;
   }
 
+  const startedAt = Date.now();
   isSubmitting.value = true;
 
   try {
@@ -281,15 +287,19 @@ async function submitForm() {
       pengirimanBarang_status: "Proses",
     });
 
+    await transitionAfterSubmit(startedAt, () => {
+      isSubmitting.value = false;
+      emit("success");
+      emit("close");
+    });
     Swal.fire("Sukses!", "Transaksi Online berhasil", "success");
-    emit("success");
-    emit("close");
   } catch (err) {
     console.error(err);
+    isSubmitting.value = false;
     Swal.fire("Error", "Gagal menyimpan transaksi online", "error");
+  } finally {
+    isSubmitting.value = false;
   }
-
-  isSubmitting.value = false;
 }
 
 function batalLive() {

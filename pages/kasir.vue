@@ -25,8 +25,13 @@
       ">
         Pending List
       </button>
-      <button class="bg-[#404040] text-white rounded-md hover:bg-[#363535] w-[104px] h-[34px]" @click="handleHold">
-        Hold
+      <button class="bg-[#404040] text-white rounded-md hover:bg-[#363535] w-[104px] h-[34px] disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center" :disabled="isHolding" @click="handleHold">
+        <svg v-if="isHolding" class="animate-spin -ml-1 mr-1.5 h-3.5 w-3.5 text-white"
+          xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+        </svg>
+        {{ isHolding ? 'Menyimpan...' : 'Hold' }}
       </button>
       <button class="bg-[#22C55E] text-white rounded-md hover:bg-[#21B156] w-[104px] h-[34px]"
         @click="openModalProcess = true">
@@ -204,6 +209,7 @@ import ModalKasir from "../components/ModalKasir.vue";
 import ModalTambahBarang from "../components/ModalTambahBarang.vue";
 import { useRuntimeConfig } from "#imports";
 import Swal from "sweetalert2";
+import { transitionAfterSubmit } from "~/utils/submitTransition";
 import { TrashIcon, PlusCircleIcon, InboxIcon } from "@heroicons/vue/24/outline";
 import ModalLive from "../components/ModalLive.vue";
 import ModalPreOrder from "../components/ModalPreOrder.vue";
@@ -228,6 +234,7 @@ const caraBayarList = ref([]);
 
 const datatableItems = ref([]);
 const isLoading = ref(false);
+const isHolding = ref(false);
 const currentTransaksiId = ref(null);
 
 onMounted(() => {
@@ -431,6 +438,7 @@ async function deleteHoldTransaction(id) {
 
 
 async function handleHold() {
+  if (isHolding.value) return;
   if (!searchQueryCustomer.value || datatableItems.value.length === 0) {
     Swal.fire({
       title: "Gagal",
@@ -444,6 +452,8 @@ async function handleHold() {
 
   if (!validateHargaNonZero()) return;
 
+  const startedAt = Date.now();
+  isHolding.value = true;
   const jumlahBarang = datatableItems.value.reduce(
     (total, item) => total + (item.quantity || 0),
     0
@@ -483,6 +493,9 @@ async function handleHold() {
       await $api.post(`${url.value}/api/transaksi-detail`, detailPayload);
     }
 
+    await transitionAfterSubmit(startedAt, () => {
+      isHolding.value = false;
+    }, { pauseMs: 120 });
     Swal.fire({
       title: "Disimpan",
       text: "Transaksi berhasil ditambahkan ke hold.",
@@ -497,6 +510,9 @@ async function handleHold() {
     searchQueryPhone.value = "";
   } catch (error) {
     console.error("Gagal menahan transaksi:", error);
+    await transitionAfterSubmit(startedAt, () => {
+      isHolding.value = false;
+    }, { pauseMs: 120 });
     Swal.fire({
       title: "Gagal",
       text: "Tidak bisa menyimpan transaksi hold",
@@ -504,6 +520,8 @@ async function handleHold() {
       timer: 3000,
       timerProgressBar: true,
     });
+  } finally {
+    isHolding.value = false;
   }
 }
 
@@ -513,6 +531,7 @@ const processForm = ref({
 });
 
 async function checkoutProcess() {
+  if (isLoading.value) return;
   if (!searchQueryCustomer.value || datatableItems.value.length === 0) {
     openModalProcess.value = false;
     Swal.fire({
@@ -535,6 +554,7 @@ async function checkoutProcess() {
 
   if (!validateHargaNonZero()) return;
 
+  const startedAt = Date.now();
   isLoading.value = true;
 
   const jumlahBarang = datatableItems.value.reduce(
@@ -606,8 +626,10 @@ async function checkoutProcess() {
       })
     );
 
-    openModalProcess.value = false;
-    await nextTick();
+    await transitionAfterSubmit(startedAt, () => {
+      isLoading.value = false;
+      openModalProcess.value = false;
+    });
     Swal.fire("Sukses!", "Checkout berhasil", "success");
     printToNewTab(transaksi, detailWithNames);
 
@@ -621,6 +643,7 @@ async function checkoutProcess() {
 
   } catch (err) {
     console.error("Gagal menyimpan transaksi:", err);
+    isLoading.value = false;
     openModalProcess.value = false;
     Swal.fire("Gagal", "Terjadi kesalahan saat Checkout", "error");
   } finally {
@@ -654,7 +677,7 @@ function openTambahBarangModal() {
 
 async function handleTambahManual(payload) {
 
-  const {kode, setError} = payload;
+  const {kode, setError, done} = payload;
   try {
     const { data } = await $api.get(`${url.value}/api/entrybarang/getDataKasir/${kode}`);
 
@@ -712,6 +735,8 @@ async function handleTambahManual(payload) {
     } else {
       Swal.fire({ title: "Error", text: "Gagal mengambil data barang", icon: "error", confirmButtonText: "OK", customClass: { container: 'swal-above-modal' } });
     }
+  } finally {
+    done?.();
   }
 }
 

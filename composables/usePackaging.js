@@ -10,6 +10,7 @@ export function usePackaging() {
   const { $api } = useNuxtApp();
 
   const pengirimanData = ref([]);
+  const isLoadingData = ref(true);
   const searchQuery = ref("");
   const currentPage = ref(1);
   const itemsPerPage = ref(10);
@@ -20,11 +21,15 @@ export function usePackaging() {
 
   // FETCH DATA
   const fetchData = async () => {
-    const res = await $api.get(
-      `${url}/api/pengiriman-barang/get-pengiriman`
-    );
+    try {
+      const res = await $api.get(
+        `${url}/api/pengiriman-barang/get-pengiriman`
+      );
 
-    pengirimanData.value = res.data.data;
+      pengirimanData.value = res.data.data;
+    } finally {
+      isLoadingData.value = false;
+    }
   };
 
   onMounted(fetchData);
@@ -87,8 +92,8 @@ export function usePackaging() {
   const deleteData = async (id) => {
     const c = await Swal.fire({
       icon: "warning",
-      title: "Hapus?",
-      text: "Data akan dihapus permanen.",
+      title: "Hapus Data Packaging?",
+      text: "Data pengiriman ini akan dihapus permanen dan tidak dapat dibatalkan.",
       showCancelButton: true,
       confirmButtonText: "Ya, hapus",
       cancelButtonText: "Batal",
@@ -558,6 +563,7 @@ export function usePackaging() {
 
   return {
     pengirimanData,
+    isLoadingData,
     searchQuery,
     currentPage,
     itemsPerPage,

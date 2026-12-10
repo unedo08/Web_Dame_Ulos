@@ -24,6 +24,7 @@ export function useAcara() {
   const url = ref("");
   const acara = ref([]);
   const acaraCounter = ref(1);
+  const isLoadingData = ref(true);
 
   const isEditModalOpen = ref(false);
   const editForm = ref({});
@@ -49,6 +50,8 @@ export function useAcara() {
 
   const isModalOpen = ref(false);
   const isModalPrintOpen = ref(false);
+  const isSubmitting = ref(false);
+  const isSubmittingEdit = ref(false);
   const selectedProduct = ref(null);
   const printJumlah = ref(1);
 
@@ -210,6 +213,8 @@ export function useAcara() {
 
     } catch (error) {
       console.error("Gagal memuat data acara:", error);
+    } finally {
+      isLoadingData.value = false;
     }
   }
 
@@ -315,6 +320,7 @@ export function useAcara() {
   // =========================================
 
   const submitEdit = async () => {
+    if (isSubmittingEdit.value) return;
     if (listBarangAcara.value.length === 0) {
       Swal.fire(
         "Kosong",
@@ -325,6 +331,7 @@ export function useAcara() {
       return;
     }
 
+    isSubmittingEdit.value = true;
     try {
       const ids = listBarangAcara.value.map(
         (i) => i.barangentry_id
@@ -370,23 +377,28 @@ export function useAcara() {
         }
       );
 
+      isSubmittingEdit.value = false;
+      closeEditModal();
+
       Swal.fire(
         "Berhasil",
         "Acara berhasil diupdate",
         "success"
       );
 
-      closeEditModal();
       await getListAcara();
 
     } catch (err) {
       console.error(err);
+      isSubmittingEdit.value = false;
 
       Swal.fire(
         "Gagal",
         "Gagal menyimpan acara",
         "error"
       );
+    } finally {
+      isSubmittingEdit.value = false;
     }
   };
 
@@ -500,6 +512,7 @@ export function useAcara() {
 
 
   const submitAcara = async () => {
+    if (isSubmitting.value) return;
     if (!validate()) {
       Swal.fire({
         title: "Gagal!",
@@ -513,6 +526,7 @@ export function useAcara() {
       return;
     }
 
+    isSubmitting.value = true;
     try {
       await $api.post(
         `${url.value}/api/acara/addAcara`,
@@ -522,7 +536,8 @@ export function useAcara() {
         }
       );
 
-      await getListAcara();
+      isSubmitting.value = false;
+      closeModal();
 
       newProduct.value = {
         acara_id: 0,
@@ -535,13 +550,15 @@ export function useAcara() {
         acara_status: "Belum Selesai",
       };
 
-      closeModal();
+      await getListAcara();
 
     } catch (error) {
       console.error(
         "Gagal menambahkan data acara:",
         error
       );
+    } finally {
+      isSubmitting.value = false;
     }
   };
 
@@ -552,8 +569,8 @@ export function useAcara() {
 
   const deleteProduct = async (id, acara_nama) => {
     const result = await Swal.fire({
-      title: "Konfirmasi Hapus",
-      text: `Anda yakin ingin menghapus "${acara_nama}"?`,
+      title: "Hapus Data Acara?",
+      html: `Acara <strong>"${acara_nama}"</strong> akan dihapus permanen dan tidak dapat dibatalkan.`,
       icon: "warning",
       showCancelButton: true,
       confirmButtonText: "Ya, Hapus!",
@@ -767,6 +784,9 @@ export function useAcara() {
     isModalOpen,
     isModalPrintOpen,
     isEditModalOpen,
+    isSubmitting,
+    isSubmittingEdit,
+    isLoadingData,
 
     newProduct,
     errors,

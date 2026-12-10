@@ -1,6 +1,7 @@
 import { reactive, ref, onMounted, computed, watch, nextTick } from "vue";
 import { useRuntimeConfig } from "#imports";
 import Swal from "sweetalert2";
+import { transitionAfterSubmit } from "~/utils/submitTransition";
 
 export function useLive() {
   const config = useRuntimeConfig();
@@ -9,6 +10,7 @@ export function useLive() {
 
   const pengirimanData = ref({});
   const transactionData = ref([]);
+  const isLoadingData = ref(true);
   const searchQuery = ref("");
   const activeTab = ref("order");
   const currentPage = ref(1);
@@ -74,6 +76,8 @@ export function useLive() {
       }
     } catch (error) {
       console.error("Gagal fetch data:", error);
+    } finally {
+      isLoadingData.value = false;
     }
   };
 
@@ -483,6 +487,8 @@ export function useLive() {
 
   // SUBMIT LIVE ORDER
   const submitLiveOrder = async () => {
+    if (isSubmitting.value) return;
+    const startedAt = Date.now();
     isSubmitting.value = true;
 
     try {
@@ -497,8 +503,11 @@ export function useLive() {
         live_order_harga_terjual: form.value.hargaTotal,
       });
 
-      closeModalAddOrder();
-      fetchDataPengiriman();
+      await transitionAfterSubmit(startedAt, () => {
+        isSubmitting.value = false;
+        closeModalAddOrder();
+        fetchDataPengiriman();
+      });
 
       Swal.fire(
         "Berhasil",
@@ -506,14 +515,15 @@ export function useLive() {
         "success"
       );
     } catch (e) {
+      isSubmitting.value = false;
       Swal.fire(
         "Error",
         "Gagal menambahkan order",
         "error"
       );
+    } finally {
+      isSubmitting.value = false;
     }
-
-    isSubmitting.value = false;
   };
 
   // EDIT ORDER
@@ -551,6 +561,8 @@ export function useLive() {
 
   // SUBMIT EDIT ORDER
   const submitLiveEditOrder = async () => {
+    if (isSubmittingEdit.value) return;
+    const startedAt = Date.now();
     isSubmittingEdit.value = true;
 
     try {
@@ -563,8 +575,11 @@ export function useLive() {
         }
       );
 
-      isModalOpenEditOrder.value = false;
-      fetchDataPengiriman();
+      await transitionAfterSubmit(startedAt, () => {
+        isSubmittingEdit.value = false;
+        isModalOpenEditOrder.value = false;
+        fetchDataPengiriman();
+      });
 
       Swal.fire(
         "Berhasil",
@@ -572,20 +587,22 @@ export function useLive() {
         "success"
       );
     } catch (e) {
+      isSubmittingEdit.value = false;
       Swal.fire(
         "Error",
         "Gagal update",
         "error"
       );
+    } finally {
+      isSubmittingEdit.value = false;
     }
-
-    isSubmittingEdit.value = false;
   };
 
   // DELETE ORDER
   const deleteOrder = async (id) => {
     const result = await Swal.fire({
-      title: "Hapus Order?",
+      title: "Hapus Data Transaksi Live?",
+      text: "Data transaksi live akan dihapus permanen dan tidak dapat dibatalkan.",
       icon: "warning",
       showCancelButton: true,
       confirmButtonText: "Ya, hapus",
@@ -622,6 +639,7 @@ export function useLive() {
 
   watch(activeTab, () => {
     currentPage.value = 1;
+    isLoadingData.value = true;
     fetchDataPengiriman();
   });
 
@@ -635,6 +653,7 @@ export function useLive() {
   return {
     pengirimanData,
     transactionData,
+    isLoadingData,
     searchQuery,
     activeTab,
     currentPage,

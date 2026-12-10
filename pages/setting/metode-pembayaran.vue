@@ -46,7 +46,10 @@
         </tbody>
       </table>
 
-      <div v-if="filteredData.length === 0" class="pm-empty">
+      <div v-if="isFetching" class="pm-empty table-loading-container">
+        <TableLoadingState />
+      </div>
+      <div v-else-if="filteredData.length === 0" class="pm-empty">
         <EmptyState
           :search-query="search"
           title="Data metode pembayaran tidak ditemukan"
@@ -119,7 +122,7 @@
           <label class="pm-label">
             Nama Metode Pembayaran <span class="pm-required">*</span>
           </label>
-          <input v-model="form.carabayar_nama" type="text" placeholder="Masukkan nama metode pembayaran"
+          <input ref="autoFocusField" v-model="form.carabayar_nama" type="text" placeholder="Masukkan nama metode pembayaran"
             class="pm-input" />
 
           <label class="pm-label pm-label-status">Status</label>
@@ -140,8 +143,13 @@
 
         <div class="pm-modal-footer form-add-actions">
           <button class="pm-btn-batal" @click="closeModal">Batal</button>
-          <button class="pm-btn-simpan" :disabled="!form.carabayar_nama.trim() || isLoading" @click="handleSave">
-            Simpan
+          <button class="pm-btn-simpan inline-flex items-center justify-center" :disabled="!form.carabayar_nama.trim() || isLoading" @click="handleSave">
+            <svg v-if="isLoading" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+              xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+            </svg>
+            {{ isLoading ? "Menyimpan..." : "Simpan" }}
           </button>
         </div>
       </div>
@@ -151,9 +159,10 @@
 
 <script setup>
 import "@/assets/css/payment-method.css";
-import { onMounted } from "vue";
+import { onMounted, ref } from "vue";
 import { MagnifyingGlassIcon, PencilIcon, TrashIcon } from "@heroicons/vue/24/outline";
 import { usePaymentMethod } from "@/composables/usePaymentMethod";
+import { useFocusOnOpen } from "@/composables/useFocusOnOpen";
 
 const {
   search,
@@ -162,6 +171,7 @@ const {
   isModalOpen,
   isEditMode,
   isLoading,
+  isFetching,
   form,
   filteredData,
   paginatedData,
@@ -180,6 +190,9 @@ const {
   startItem,
   endItem,
 } = usePaymentMethod();
+
+const autoFocusField = ref(null);
+useFocusOnOpen(isModalOpen, autoFocusField);
 
 async function handleSave() {
   const { default: Swal } = await import("sweetalert2");
@@ -205,8 +218,8 @@ async function handleSave() {
 async function confirmDelete(item) {
   const { default: Swal } = await import("sweetalert2");
   const result = await Swal.fire({
-    title: "Hapus Metode Pembayaran?",
-    text: `"${item.carabayar_nama}" akan dihapus.`,
+    title: "Hapus Data Metode Pembayaran?",
+    html: `Data metode pembayaran "<strong>${item.carabayar_nama}</strong>" akan dihapus permanen dan tidak dapat dibatalkan.`,
     icon: "warning",
     showCancelButton: true,
     confirmButtonColor: "#d33",

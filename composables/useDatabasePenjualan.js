@@ -22,6 +22,7 @@ export function useDatabasePenjualan() {
     const { $api } = useNuxtApp();
 
     const transaksi = ref([]);
+    const isLoadingData = ref(true);
 
     // =====================================================
     // SEARCH & PAGINATION
@@ -66,6 +67,8 @@ export function useDatabasePenjualan() {
                 "Tidak dapat memuat data transaksi",
                 "error"
             );
+        } finally {
+            isLoadingData.value = false;
         }
     };
 
@@ -269,8 +272,8 @@ export function useDatabasePenjualan() {
 
     const deleteTransaksi = async (id) => {
         const result = await Swal.fire({
-            title: "Apakah Anda yakin?",
-            text: "Data transaksi yang dihapus tidak dapat dikembalikan!",
+            title: "Hapus Data Transaksi?",
+            text: "Data transaksi ini akan dihapus permanen dan tidak dapat dibatalkan.",
             icon: "warning",
             showCancelButton: true,
             confirmButtonColor: "#d33",
@@ -756,6 +759,7 @@ export function useDatabasePenjualan() {
         trx_id,
         currentPage,
         itemsPerPage,
+        isLoadingData,
 
         activeDropdown,
         closeActionDropdown,

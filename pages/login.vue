@@ -47,9 +47,14 @@
                             class="h-4 w-4 border-gray-300 rounded focus:ring-2 focus:ring-gray-500" />
                         <label for="rememberMe" class="ml-2 text-sm text-gray-600"><b>Remember Me</b></label>
                     </div>
-                    <button type="submit"
-                        class="w-full bg-[#BD9E77] text-white py-2 rounded-lg font-semibold hover:bg-[#a08c6a] focus:outline-none">
-                        Sign in
+                    <button type="submit" :disabled="isSubmitting"
+                        class="w-full bg-[#BD9E77] text-white py-2 rounded-lg font-semibold hover:bg-[#a08c6a] focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center">
+                        <svg v-if="isSubmitting" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+                        </svg>
+                        {{ isSubmitting ? 'Memproses...' : 'Sign in' }}
                     </button>
                     <p v-if="errorMessage" class="login-error-alert" role="alert" aria-live="polite">
                         {{ errorMessage }}
@@ -72,6 +77,7 @@ export default {
     const errorMessage = ref<string | null>(null)
     const fieldErrors = ref<{ email: string; password: string }>({ email: '', password: '' })
     const rememberMe = ref<boolean>(false)
+    const isSubmitting = ref<boolean>(false)
     const router = useRouter()
     const { $axios } = useNuxtApp()
 
@@ -81,6 +87,7 @@ export default {
     }
 
     const handleLogin = async () => {
+      if (isSubmitting.value) return
       fieldErrors.value = {
         email: email.value.trim() ? '' : 'email wajib diisi.',
         password: password.value ? '' : 'password wajib diisi.'
@@ -91,6 +98,7 @@ export default {
         return
       }
 
+      isSubmitting.value = true
       try {
         const response = await $axios.post('/login', {
           email: email.value.trim(),
@@ -99,6 +107,7 @@ export default {
         })
 
         if (response.data.success) {
+          isSubmitting.value = false
           router.push('/beranda')
         } else {
           errorMessage.value = 'Email atau password yang dimasukkan salah atau belum terdaftar.'
@@ -119,6 +128,8 @@ export default {
         } else {
           errorMessage.value = 'Tidak dapat memproses login saat ini. Silakan coba lagi.'
         }
+      } finally {
+        isSubmitting.value = false
       }
     }
 
@@ -129,7 +140,8 @@ export default {
       fieldErrors,
       clearLoginErrors,
       handleLogin,
-      rememberMe
+      rememberMe,
+      isSubmitting
     }
   }
 }
