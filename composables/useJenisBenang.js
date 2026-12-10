@@ -14,6 +14,7 @@ export function useJenisBenang() {
   const isModalOpen = ref(false);
   const isEditMode = ref(false);
   const isLoading = ref(false);
+  const isFetching = ref(true);
 
   const form = ref({
     id: null,
@@ -27,6 +28,8 @@ export function useJenisBenang() {
       jenisBenang.value = data.data ?? [];
     } catch (err) {
       console.error("Gagal fetch data jenis benang:", err);
+    } finally {
+      isFetching.value = false;
     }
   }
 
@@ -75,6 +78,7 @@ export function useJenisBenang() {
   }
 
   async function saveData() {
+    if (isLoading.value) return false;
     if (!form.value.jenisbenang_nama.trim()) return false;
     isLoading.value = true;
     try {
@@ -89,12 +93,14 @@ export function useJenisBenang() {
         await $api.post(`${baseUrl}/api/jenisbenang`, payload);
       }
 
+      isLoading.value = false;
       closeModal();
       currentPage.value = 1;
       await fetchData();
       return true;
     } catch (err) {
       console.error("Gagal simpan data:", err);
+      isLoading.value = false;
       return false;
     } finally {
       isLoading.value = false;
@@ -155,6 +161,7 @@ export function useJenisBenang() {
     isModalOpen,
     isEditMode,
     isLoading,
+    isFetching,
     form,
     filteredData,
     paginatedData,

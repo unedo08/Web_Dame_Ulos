@@ -16,6 +16,7 @@ export function useDivisi() {
     const isModalOpen = ref(false);
     const isEditMode = ref(false);
     const isLoading = ref(false);
+    const isFetching = ref(true);
 
     const form = ref({
         divisi_id: null,
@@ -40,6 +41,8 @@ export function useDivisi() {
                 title: "Gagal",
                 text: "Gagal mengambil data divisi",
             });
+        } finally {
+            isFetching.value = false;
         }
     }
 
@@ -141,7 +144,7 @@ export function useDivisi() {
     }
 
     async function saveData() {
-
+        if (isLoading.value) return false;
         if (!form.value.divisi_nama.trim()) return false;
 
         isLoading.value = true;
@@ -168,6 +171,7 @@ export function useDivisi() {
                 );
             }
 
+            isLoading.value = false;
             closeModal();
 
             currentPage.value = 1;
@@ -179,6 +183,7 @@ export function useDivisi() {
         } catch (err) {
 
             console.error("Gagal simpan data divisi:", err);
+            isLoading.value = false;
 
             Swal.fire({
                 icon: "error",
@@ -269,6 +274,7 @@ export function useDivisi() {
         isModalOpen,
         isEditMode,
         isLoading,
+        isFetching,
         form,
         filteredData,
         paginatedData,

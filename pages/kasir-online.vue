@@ -162,9 +162,14 @@
             <button type="button" class="bg-gray-300 text-gray-800 px-6 py-2 rounded-md hover:bg-gray-400 transition">
               Batal
             </button>
-            <button type="button" @click="submitForm" :disabled="!form.code_barang"
-              class="bg-cyan-600 text-white px-6 py-2 rounded-md hover:bg-cyan-700 transition disabled:bg-gray-400">
-              Simpan
+            <button type="button" @click="submitForm" :disabled="!form.code_barang || isSubmitting"
+              class="bg-cyan-600 text-white px-6 py-2 rounded-md hover:bg-cyan-700 transition disabled:bg-gray-400 disabled:cursor-not-allowed inline-flex items-center justify-center">
+              <svg v-if="isSubmitting" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+              </svg>
+              {{ isSubmitting ? 'Menyimpan...' : 'Simpan' }}
             </button>
           </div>
         </form>
@@ -178,11 +183,13 @@ import { reactive, ref, onMounted } from "vue";
 import axios from "axios";
 import { useRuntimeConfig } from "#imports";
 import Swal from "sweetalert2";
+import { transitionAfterSubmit } from "~/utils/submitTransition";
 
 const kodeBarangInput = ref(null);
 const url = ref("");
 const platformInput = ref(null);
 const errors = reactive({});
+const isSubmitting = ref(false);
 
 onMounted(() => {
   const config = useRuntimeConfig();
@@ -258,6 +265,7 @@ function validate() {
 }
 
 async function submitForm() {
+  if (isSubmitting.value) return;
   if (!validate()) {
     Swal.fire({
       title: "Gagal!",
@@ -270,6 +278,8 @@ async function submitForm() {
     return;
   }
 
+  const startedAt = Date.now();
+  isSubmitting.value = true;
   const payloadTransaksi = {
     transaksi_nama_customer: form.namaPenerima,
     transaksi_nomor_telepon: form.nomor_telepon,
@@ -340,6 +350,9 @@ async function submitForm() {
         }
       });
 
+      await transitionAfterSubmit(startedAt, () => {
+        isSubmitting.value = false;
+      }, { pauseMs: 120 });
       Swal.fire({
         title: "Sukses!",
         text: "Berhasil Melakukan Online Transaksi",
@@ -366,6 +379,8 @@ async function submitForm() {
     form.catatan = "";
   } catch (err) {
     console.error("Error", err);
+  } finally {
+    isSubmitting.value = false;
   }
 }
 </script>

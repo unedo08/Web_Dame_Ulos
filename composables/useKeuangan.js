@@ -10,11 +10,13 @@ export function useKeuangan() {
     const url = ref(config.public.apiBase);
     const { $api } = useNuxtApp();
     const financeData = ref([]);
+    const isLoadingData = ref(true);
     const search = ref("");
     const today = new Date().toISOString().slice(0, 10);
     const startDate = ref(today);
     const endDate = ref(today);
     const isModalOpen = ref(false);
+    const isSubmitting = ref(false);
     const jenisPengeluaran = ref([]);
     const divisiList = ref([]);
     const sumberDanaList = ref([]);
@@ -45,6 +47,8 @@ export function useKeuangan() {
                 text: "Gagal mengambil data pengeluaran",
                 icon: "error",
             });
+        } finally {
+            isLoadingData.value = false;
         }
     };
 
@@ -151,7 +155,9 @@ export function useKeuangan() {
     };
 
     const saveData = async () => {
+        if (isSubmitting.value) return;
         if (!validateForm()) return;
+        isSubmitting.value = true;
         try {
             const payload = {
                 pengeluaran_tanggal: form.value.tanggal,
@@ -180,6 +186,7 @@ export function useKeuangan() {
                     payload
                 );
             }
+            isSubmitting.value = false;
             closeModal();
             Swal.fire({
                 icon: "success",
@@ -188,19 +195,22 @@ export function useKeuangan() {
             });
             getData();
         } catch (error) {
+            isSubmitting.value = false;
             Swal.fire({
                 icon: "error",
                 title: "Error",
                 text: "Gagal menyimpan data",
             });
+        } finally {
+            isSubmitting.value = false;
         }
     };
 
     const deleteData = async (item) => {
 
         const result = await Swal.fire({
-            title: "Hapus Pengeluaran?",
-            text: `"${item.pengeluaran_nama}" akan dihapus.`,
+            title: "Hapus Data Pengeluaran?",
+            text: `"Data Pengeluaran ${item.pengeluaran_nama}" akan dihapus.`,
             icon: "warning",
             showCancelButton: true,
             confirmButtonColor: "#d33",
@@ -378,6 +388,8 @@ export function useKeuangan() {
         financeData,
         search,
         isModalOpen,
+        isSubmitting,
+        isLoadingData,
         form,
         errors,
         jenisPengeluaran,

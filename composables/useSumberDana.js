@@ -16,6 +16,7 @@ export function useSumberDana() {
     const isModalOpen = ref(false);
     const isEditMode = ref(false);
     const isLoading = ref(false);
+    const isFetching = ref(true);
 
     const form = ref({
         sumber_dana_id: null,
@@ -40,6 +41,8 @@ export function useSumberDana() {
                 title: "Gagal",
                 text: "Gagal mengambil data sumber dana",
             });
+        } finally {
+            isFetching.value = false;
         }
     }
 
@@ -141,7 +144,7 @@ export function useSumberDana() {
     }
 
     async function saveData() {
-
+        if (isLoading.value) return false;
         if (!form.value.sumber_dana_nama.trim()) return false;
 
         isLoading.value = true;
@@ -168,6 +171,7 @@ export function useSumberDana() {
                 );
             }
 
+            isLoading.value = false;
             closeModal();
 
             currentPage.value = 1;
@@ -179,6 +183,7 @@ export function useSumberDana() {
         } catch (err) {
 
             console.error("Gagal simpan data sumber dana:", err);
+            isLoading.value = false;
 
             Swal.fire({
                 icon: "error",
@@ -269,6 +274,7 @@ export function useSumberDana() {
         isModalOpen,
         isEditMode,
         isLoading,
+        isFetching,
         form,
         filteredData,
         paginatedData,

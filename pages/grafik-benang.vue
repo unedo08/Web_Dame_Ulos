@@ -24,7 +24,7 @@
           </div>
           <div class="filter-group">
             <label class="filter-label">Bulan</label>
-            <input type="month" v-model="bulanInput" class="filter-input" @change="fetchPerbulan" />
+            <input type="month" v-model="bulanInput" class="filter-input filter-input-month" @change="fetchPerbulan" />
           </div>
         </div>
       </div>
@@ -699,6 +699,13 @@ function barOptions(xTitle) {
     gap: 8px;
   }
 
+  .filter-input-month {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    min-width: 0;
+  }
+
   .filter-label {
     color: #64748b;
     font-size: 14px;
@@ -773,6 +780,7 @@ function barOptions(xTitle) {
   }
 
   .filter-period {
+    grid-template-columns: minmax(0, 0.55fr) minmax(0, 2.45fr);
     gap: 12px;
   }
 
@@ -786,6 +794,13 @@ function barOptions(xTitle) {
     padding: 12px;
     border-radius: 8px;
     font-size: 13px;
+  }
+
+  .filter-input-month {
+    min-width: 0;
+    max-width: 100%;
+    padding: 8px 6px;
+    font-size: 12px;
   }
 
   .chart-grid,

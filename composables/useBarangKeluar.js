@@ -3,6 +3,7 @@ import Swal from "sweetalert2";
 import { useRuntimeConfig, useNuxtApp } from "#imports";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
+import { transitionAfterSubmit } from "~/utils/submitTransition";
 
 export function useBarangKeluar() {
     const config = useRuntimeConfig();
@@ -11,7 +12,7 @@ export function useBarangKeluar() {
 
     const tableData = ref([]);
     const search = ref("");
-    const isLoading = ref(false);
+    const isLoading = ref(true);
     const currentPage = ref(1);
     const itemsPerPage = ref(10);
 
@@ -235,7 +236,9 @@ export function useBarangKeluar() {
     };
 
     const submitTambah = async () => {
+        if (isSubmitting.value) return;
         if (!validateTambah()) return;
+        const startedAt = Date.now();
         isSubmitting.value = true;
         try {
             const payload = {
@@ -246,7 +249,10 @@ export function useBarangKeluar() {
                 })),
             };
             await $api.post(`${url.value}/api/barang-keluar`, payload);
-            closeTambah();
+            await transitionAfterSubmit(startedAt, () => {
+                isSubmitting.value = false;
+                closeTambah();
+            });
             showConfirm(
                 "success",
                 "Data berhasil ditambahkan!",
@@ -254,6 +260,7 @@ export function useBarangKeluar() {
             );
             await getData();
         } catch (e) {
+            isSubmitting.value = false;
             closeTambah();
             showConfirm(
                 "error",
@@ -305,6 +312,7 @@ export function useBarangKeluar() {
     };
 
     const submitEdit = async () => {
+        if (isSavingEdit.value) return;
         const selectedItems = Object.entries(editChecked.value)
             .filter(([, checked]) => checked)
             .map(([id]) => ({
@@ -318,13 +326,17 @@ export function useBarangKeluar() {
         }
 
         editError.value = "";
+        const startedAt = Date.now();
         isSavingEdit.value = true;
         try {
             await $api.post(
                 `${url.value}/api/barang-keluar/${editRecord.value.barang_keluar_id}/selesai`,
                 { items: selectedItems }
             );
-            closeEdit();
+            await transitionAfterSubmit(startedAt, () => {
+                isSavingEdit.value = false;
+                closeEdit();
+            });
             showConfirm(
                 "success",
                 "Pengambilan Berhasil Dikonfirmasi!",
@@ -332,6 +344,7 @@ export function useBarangKeluar() {
             );
             await getData();
         } catch (e) {
+            isSavingEdit.value = false;
             closeEdit();
             showConfirm(
                 "error",

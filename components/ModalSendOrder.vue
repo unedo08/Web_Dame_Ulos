@@ -57,15 +57,22 @@
 
             <div class="flex justify-end gap-3 mt-8 form-add-actions">
                 <button @click="close" class="px-5 py-2 rounded-lg bg-gray-200 hover:bg-gray-300">Batal</button>
-                <button @click="submit"
-                    class="px-6 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700">Kirim</button>
+                <button @click="submit" :disabled="isSubmitting"
+                    class="px-6 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center">
+                    <svg v-if="isSubmitting" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                        xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+                    </svg>
+                    {{ isSubmitting ? "Mengirim..." : "Kirim" }}
+                </button>
             </div>
         </div>
     </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, watch } from "vue";
 import { useRuntimeConfig } from "#imports";
 const { $api } = useNuxtApp();
 const props = defineProps({ visible: Boolean });
@@ -73,6 +80,16 @@ const emit = defineEmits(["close", "submitted"]);
 
 const url = ref("");
 const caraBayarList = ref([]);
+const isSubmitting = ref(false);
+
+watch(
+    () => props.visible,
+    (val) => {
+        if (!val) {
+            isSubmitting.value = false;
+        }
+    }
+);
 
 onMounted(async () => {
     const config = useRuntimeConfig();
@@ -95,9 +112,15 @@ function close() {
 }
 
 function submit() {
-    emit("submitted", form.value);
-    resetForm();
-    close();
+    if (isSubmitting.value) return;
+    isSubmitting.value = true;
+    emit("submitted", { ...form.value }, (shouldClose = true) => {
+        isSubmitting.value = false;
+        if (shouldClose) {
+            resetForm();
+            close();
+        }
+    });
 }
 
 function resetForm() {

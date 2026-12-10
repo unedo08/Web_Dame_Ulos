@@ -16,6 +16,7 @@ export function useJenisPengeluaran() {
     const isModalOpen = ref(false);
     const isEditMode = ref(false);
     const isLoading = ref(false);
+    const isFetching = ref(true);
 
     const form = ref({
         jenis_pengeluaran_id: null,
@@ -35,6 +36,8 @@ export function useJenisPengeluaran() {
                 title: "Gagal",
                 text: "Gagal mengambil data jenis pengeluaran",
             });
+        } finally {
+            isFetching.value = false;
         }
     }
 
@@ -131,7 +134,7 @@ export function useJenisPengeluaran() {
     }
 
     async function saveData() {
-
+        if (isLoading.value) return false;
         if (!form.value.jenis_pengeluaran_nama.trim()) return false;
 
         isLoading.value = true;
@@ -158,6 +161,7 @@ export function useJenisPengeluaran() {
                 );
             }
 
+            isLoading.value = false;
             closeModal();
             currentPage.value = 1;
 
@@ -168,6 +172,7 @@ export function useJenisPengeluaran() {
         } catch (err) {
 
             console.error("Gagal simpan data:", err);
+            isLoading.value = false;
 
             Swal.fire({
                 icon: "error",
@@ -258,6 +263,7 @@ export function useJenisPengeluaran() {
         isModalOpen,
         isEditMode,
         isLoading,
+        isFetching,
         form,
         filteredData,
         paginatedData,

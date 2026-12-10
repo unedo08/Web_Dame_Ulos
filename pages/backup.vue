@@ -39,7 +39,10 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-if="listBarang.length === 0">
+          <tr v-if="isLoading">
+            <td colspan="6"><TableLoadingState /></td>
+          </tr>
+          <tr v-else-if="listBarang.length === 0">
             <td colspan="6">
               <EmptyState
                 :search-query="searchQuery"
@@ -208,6 +211,7 @@ import { useRuntimeConfig } from '#imports'
 // State
 const searchQuery = ref("");
 const barang = ref([]);
+const isLoading = ref(true);
 const newProduct = ref({
   jenisbarang_nama: "",
   jenisbarang_kode: "",
@@ -242,6 +246,8 @@ const fetchData = async () => {
     }));
   } catch (error) {
     console.error("Error fetching data:", error);
+  } finally {
+    isLoading.value = false;
   }
 };
 

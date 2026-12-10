@@ -3,6 +3,7 @@ import Swal from "sweetalert2";
 import { useRuntimeConfig, useNuxtApp } from "#imports";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
+import { transitionAfterSubmit } from "~/utils/submitTransition";
 
 /**
  * Single composable powering the Benang page (/pewarnaAlam) with three tabs:
@@ -155,7 +156,7 @@ export function useBenang() {
     // ============================================================
     const masukData = ref([]);
     const masukSearch = ref("");
-    const masukLoading = ref(false);
+    const masukLoading = ref(true);
     const masukPage = ref(1);
     const masukPerPage = ref(10);
 
@@ -265,7 +266,9 @@ export function useBenang() {
     };
 
     const submitPa = async () => {
+        if (paSubmitting.value) return;
         if (!validatePa()) return;
+        const startedAt = Date.now();
         paSubmitting.value = true;
         try {
             await $api.post(`${url.value}/api/benang-masuk/pewarna-alam`, {
@@ -274,10 +277,14 @@ export function useBenang() {
                 benang_masuk_jumlah: Number(paForm.value.jumlah),
                 benang_masuk_sumber_warna: paForm.value.sumber_warna,
             });
-            closePa();
+            await transitionAfterSubmit(startedAt, () => {
+                paSubmitting.value = false;
+                closePa();
+            });
             showConfirm("success", "Data berhasil ditambahkan!", "Data pewarna alami berhasil ditambahkan ke sistem.");
             await Promise.all([getMasuk(), loadDropdowns()]);
         } catch (e) {
+            paSubmitting.value = false;
             closePa();
             showConfirm("error", "Data gagal ditambahkan!", "Data pewarna alam baru gagal disimpan ke sistem. Silakan coba kembali.");
         } finally {
@@ -308,7 +315,9 @@ export function useBenang() {
     };
 
     const submitTx = async () => {
+        if (txSubmitting.value) return;
         if (!validateTx()) return;
+        const startedAt = Date.now();
         txSubmitting.value = true;
         try {
             await $api.post(`${url.value}/api/benang-masuk/textile`, {
@@ -316,10 +325,14 @@ export function useBenang() {
                 benang_masuk_jenis_id: Number(txForm.value.jenis_id),
                 benang_masuk_jumlah: Number(txForm.value.jumlah),
             });
-            closeTx();
+            await transitionAfterSubmit(startedAt, () => {
+                txSubmitting.value = false;
+                closeTx();
+            });
             showConfirm("success", "Data berhasil ditambahkan!", "Data textile berhasil ditambahkan ke sistem.");
             await Promise.all([getMasuk(), loadDropdowns()]);
         } catch (e) {
+            txSubmitting.value = false;
             closeTx();
             showConfirm("error", "Data gagal ditambahkan!", "Data textile baru gagal disimpan ke sistem. Silakan coba kembali.");
         } finally {
@@ -348,6 +361,7 @@ export function useBenang() {
     const closeMasukEdit = () => { isMasukEditOpen.value = false; };
 
     const submitMasukEdit = async () => {
+        if (masukEditSubmitting.value) return;
         const e = {};
         if (!String(masukEditForm.value.warna).trim()) e.warna = "Data wajib diisi";
         if (!masukEditForm.value.jenis_id) e.jenis_id = "Data wajib diisi";
@@ -355,6 +369,7 @@ export function useBenang() {
         masukEditErrors.value = e;
         if (Object.keys(e).length) return;
 
+        const startedAt = Date.now();
         masukEditSubmitting.value = true;
         try {
             await $api.put(`${url.value}/api/benang-masuk/${masukEditForm.value.id}`, {
@@ -363,10 +378,14 @@ export function useBenang() {
                 benang_masuk_jumlah: Number(masukEditForm.value.jumlah),
                 benang_masuk_sumber_warna: masukEditForm.value.sumber_warna || null,
             });
-            closeMasukEdit();
+            await transitionAfterSubmit(startedAt, () => {
+                masukEditSubmitting.value = false;
+                closeMasukEdit();
+            });
             showConfirm("success", "Data berhasil diubah!", "Data benang masuk berhasil diperbarui.");
             await Promise.all([getMasuk(), loadDropdowns()]);
         } catch (err) {
+            masukEditSubmitting.value = false;
             closeMasukEdit();
             showConfirm("error", "Data gagal diubah!", "Data benang masuk gagal diperbarui. Silakan coba kembali.");
         } finally {
@@ -412,7 +431,7 @@ export function useBenang() {
     // TAB 2 — Stok Benang
     // ============================================================
     const stokData = ref([]);
-    const stokLoading = ref(false);
+    const stokLoading = ref(true);
     const stokFilter = ref("ALL"); // ALL | PEWARNA_ALAM | TEXTILE
 
     const stokPage = ref(1);
@@ -504,7 +523,7 @@ export function useBenang() {
     // ============================================================
     const keluarData = ref([]);
     const keluarSearch = ref("");
-    const keluarLoading = ref(false);
+    const keluarLoading = ref(true);
     const today = new Date().toISOString().slice(0, 10);
     const startDate = ref(today);
     const endDate = ref(today);
@@ -707,7 +726,9 @@ export function useBenang() {
     };
 
     const submitKeluar = async () => {
+        if (keluarSubmitting.value) return;
         if (!validateKeluar()) return;
+        const startedAt = Date.now();
         keluarSubmitting.value = true;
         // snapshot raw form values so "Coba Lagi" can re-open with the same data
         payloadSnapshot = {
@@ -727,10 +748,14 @@ export function useBenang() {
                 })),
             };
             await $api.post(`${url.value}/api/benang-keluar`, payload);
-            closeKeluarTambah();
+            await transitionAfterSubmit(startedAt, () => {
+                keluarSubmitting.value = false;
+                closeKeluarTambah();
+            });
             showConfirm("success", "Data berhasil ditambahkan!", "Data benang keluar berhasil ditambahkan ke sistem.");
             await Promise.all([getKeluar(), loadStokTersedia()]);
         } catch (e) {
+            keluarSubmitting.value = false;
             closeKeluarTambah();
             // A 422 is the stock guard rejecting the payload — show its message
             // ("Stok tidak mencukupi.") rather than the generic save failure.
@@ -810,12 +835,14 @@ export function useBenang() {
     }
 
     const submitSelesai = async () => {
+        if (selesaiSubmitting.value) return;
         const e = {};
         if (!String(selesaiForm.value.catatan).trim()) e.catatan = "Data wajib diisi";
         if (!selesaiForm.value.foto) e.foto = "Data wajib diisi";
         selesaiErrors.value = e;
         if (Object.keys(e).length) return;
 
+        const startedAt = Date.now();
         selesaiSubmitting.value = true;
         try {
             const fd = new FormData();
@@ -826,10 +853,14 @@ export function useBenang() {
                 fd,
                 { headers: { "Content-Type": "multipart/form-data" } }
             );
-            closeSelesai();
+            await transitionAfterSubmit(startedAt, () => {
+                selesaiSubmitting.value = false;
+                closeSelesai();
+            });
             showConfirm("success", "Data berhasil diselesaikan!", "Data benang keluar berhasil diselesaikan.");
             await getKeluar();
         } catch (err) {
+            selesaiSubmitting.value = false;
             closeSelesai();
             showConfirm("error", "Data gagal diselesaikan!", "Data benang keluar gagal disimpan ke sistem. Silakan coba kembali.");
         } finally {

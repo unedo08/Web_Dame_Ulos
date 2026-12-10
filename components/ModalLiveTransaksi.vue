@@ -97,7 +97,12 @@
         <button @click="closeModal" class="px-4 py-2 rounded-md border border-gray-300 text-gray-800">Batal</button>
 
         <button @click="submitForm" :disabled="isSubmitting"
-          class="px-4 py-2 rounded-md bg-blue-500 text-white hover:bg-blue-600">
+          class="px-4 py-2 rounded-md bg-blue-500 text-white hover:bg-blue-600 disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center">
+          <svg v-if="isSubmitting" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+          </svg>
           {{ isSubmitting ? "Menyimpan..." : "Simpan" }}
         </button>
       </div>
@@ -110,6 +115,7 @@
 import { reactive, ref, computed, onMounted } from "vue";
 import { useRuntimeConfig } from "#imports";
 import Swal from "sweetalert2";
+import { transitionAfterSubmit } from "~/utils/submitTransition";
 const { $api } = useNuxtApp();
 
 const props = defineProps({
@@ -183,6 +189,7 @@ function validate() {
 }
 
 async function submitForm() {
+  if (isSubmitting.value) return;
   if (!validate()) {
     Swal.fire("Gagal!", "Silakan lengkapi semua field wajib.", "error");
     return;
@@ -194,6 +201,7 @@ async function submitForm() {
     return;
   }
 
+  const startedAt = Date.now();
   isSubmitting.value = true;
 
   try {
@@ -249,12 +257,15 @@ async function submitForm() {
       pengirimanBarang_status: "Proses",
     });
 
+    await transitionAfterSubmit(startedAt, () => {
+      isSubmitting.value = false;
+      emit("save");
+      emit("close");
+    });
     Swal.fire("Berhasil!", "Transaksi berhasil disimpan!", "success");
 
-    emit("save");
-    emit("close");
-
   } catch (err) {
+    isSubmitting.value = false;
     Swal.fire("Gagal!", "Terjadi kesalahan saat menyimpan.", "error");
   } finally {
     isSubmitting.value = false;

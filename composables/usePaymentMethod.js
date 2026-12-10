@@ -14,6 +14,7 @@ export function usePaymentMethod() {
   const isModalOpen = ref(false);
   const isEditMode = ref(false);
   const isLoading = ref(false);
+  const isFetching = ref(true);
 
   const form = ref({
     id: null,
@@ -27,6 +28,8 @@ export function usePaymentMethod() {
       paymentMethods.value = data.data ?? [];
     } catch (err) {
       console.error("Gagal fetch data cara bayar:", err);
+    } finally {
+      isFetching.value = false;
     }
   }
 
@@ -131,6 +134,7 @@ export function usePaymentMethod() {
   }
 
   async function saveData() {
+    if (isLoading.value) return false;
     if (!form.value.carabayar_nama.trim()) return false;
     isLoading.value = true;
     try {
@@ -145,12 +149,14 @@ export function usePaymentMethod() {
         await $api.post(`${baseUrl}/api/carabayar`, payload);
       }
 
+      isLoading.value = false;
       closeModal();
       currentPage.value = 1;
       await fetchData();
       return true;
     } catch (err) {
       console.error("Gagal simpan data:", err);
+      isLoading.value = false;
       return false;
     } finally {
       isLoading.value = false;
@@ -211,6 +217,7 @@ export function usePaymentMethod() {
     isModalOpen,
     isEditMode,
     isLoading,
+    isFetching,
     form,
     filteredData,
     paginatedData,

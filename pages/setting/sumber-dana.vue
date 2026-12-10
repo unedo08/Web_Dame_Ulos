@@ -71,7 +71,10 @@
                 </tbody>
             </table>
 
-            <div v-if="filteredData.length === 0" class="sd-empty">
+            <div v-if="isFetching" class="sd-empty table-loading-container">
+                <TableLoadingState />
+            </div>
+            <div v-else-if="filteredData.length === 0" class="sd-empty">
                 <EmptyState
                     :search-query="search"
                     title="Data sumber dana tidak ditemukan"
@@ -179,7 +182,7 @@
 
                     </label>
 
-                    <input v-model="form.sumber_dana_nama" type="text" placeholder="Masukkan nama sumber dana"
+                    <input ref="autoFocusField" v-model="form.sumber_dana_nama" type="text" placeholder="Masukkan nama sumber dana"
                         class="sd-input" />
 
                     <label class="sd-label sd-label-status">
@@ -225,17 +228,14 @@
                         Batal
                     </button>
 
-                    <button class="sd-btn-simpan" :disabled="!form.sumber_dana_nama.trim() || isLoading"
+                    <button class="sd-btn-simpan inline-flex items-center justify-center" :disabled="!form.sumber_dana_nama.trim() || isLoading"
                         @click="handleSave">
-
-                        {{
-                            isLoading
-                                ? "Loading..."
-                                : form.sumber_dana_id
-                                    ? "Simpan"
-                                    : "                                    Simpan"
-                        }}
-
+                        <svg v-if="isLoading" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+                        </svg>
+                        {{ isLoading ? "Menyimpan..." : "Simpan" }}
                     </button>
 
                 </div>
@@ -248,6 +248,7 @@
 </template>
 
 <script setup>
+import { ref } from "vue";
 import "@/assets/css/sumber-dana-setting.css";
 
 import Swal from "sweetalert2";
@@ -259,6 +260,7 @@ import {
 } from "@heroicons/vue/24/outline";
 
 import { useSumberDana } from "@/composables/useSumberDana";
+import { useFocusOnOpen } from "@/composables/useFocusOnOpen";
 
 const {
     search,
@@ -266,6 +268,7 @@ const {
     itemsPerPage,
     isModalOpen,
     isLoading,
+    isFetching,
     form,
     filteredData,
     paginatedData,
@@ -284,6 +287,9 @@ const {
     statusLabel,
     getDisplayDate,
 } = useSumberDana();
+
+const autoFocusField = ref(null);
+useFocusOnOpen(isModalOpen, autoFocusField);
 
 await fetchData();
 
@@ -306,8 +312,8 @@ async function handleSave() {
 async function confirmDelete(item) {
     const { default: Swal } = await import("sweetalert2");
     const result = await Swal.fire({
-        title: "Hapus Sumber Dana?",
-        text: `"${item.sumber_dana_nama}" akan dihapus.`,
+        title: "Hapus Data Sumber Dana?",
+        html: `Data sumber dana "<strong>${item.sumber_dana_nama}</strong>" akan dihapus permanen dan tidak dapat dibatalkan.`,
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#d33",

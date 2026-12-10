@@ -101,9 +101,10 @@ function formatRupiah(number) {
   });
 }
 
-async function handleSubmitOnline(form) {
+async function handleSubmitOnline(form, done) {
   if (!form.metodePembayaran) {
     alert("Pilih metode pembayaran");
+    done?.();
     return;
   }
 
@@ -231,10 +232,13 @@ async function handleSubmitOnline(form) {
     form.biayaPengiriman = "";
     form.catatan = "";
     datatableItems.value = [];
+    done?.();
     openModalOnline.value = false;
 
   } catch (err) {
     console.error("Gagal menyimpan transaksi online:", err);
+  } finally {
+    done?.();
   }
 }
 

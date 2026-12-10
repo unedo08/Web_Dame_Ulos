@@ -170,9 +170,14 @@
             Batal
           </button>
 
-          <button type="button" @click="submitForm"
-            class="bg-cyan-600 text-white px-6 py-2 rounded-md hover:bg-cyan-700 transition disabled:bg-gray-400">
-            Simpan
+          <button type="button" @click="submitForm" :disabled="isSubmitting"
+            class="bg-cyan-600 text-white px-6 py-2 rounded-md hover:bg-cyan-700 transition disabled:bg-gray-400 disabled:cursor-not-allowed inline-flex items-center justify-center">
+            <svg v-if="isSubmitting" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+              xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+            </svg>
+            {{ isSubmitting ? 'Menyimpan...' : 'Simpan' }}
           </button>
         </div>
 
@@ -185,6 +190,7 @@
 import { reactive, ref, computed, watch, onMounted } from "vue";
 import { useRuntimeConfig } from "#imports";
 import Swal from "sweetalert2";
+import { transitionAfterSubmit } from "~/utils/submitTransition";
 const { $api } = useNuxtApp();
 const props = defineProps({ visible: Boolean });
 const emit = defineEmits(["close"]);
@@ -219,6 +225,7 @@ const form = reactive({
 const errors = reactive({});
 const imagePreview = ref(null);
 const uploadProgress = ref(0);
+const isSubmitting = ref(false);
 
 async function kode_generator() {
   const kodePO = await $api.get(`${url.value}/api/pre-order-barang/kode-generator`);
@@ -314,11 +321,14 @@ function toDatetimeString(dateStr) {
 
 
 async function submitForm() {
+  if (isSubmitting.value) return;
   if (!validate()) {
     Swal.fire("Gagal!", "Lengkapi semua field wajib", "error");
     return;
   }
 
+  const startedAt = Date.now();
+  isSubmitting.value = true;
   try {
     const jenis = await $api.post(`${url.value}/api/jenisbarang`, {
       jenisbarang_kode: form.code_barang,
@@ -413,12 +423,18 @@ async function submitForm() {
       },
     });
 
+    await transitionAfterSubmit(startedAt, () => {
+      isSubmitting.value = false;
+      batalPreOrder();
+    });
     Swal.fire("Berhasil!", "Pre-order berhasil ditambahkan", "success");
-    batalPreOrder();
 
   } catch (err) {
     console.error(err);
+    isSubmitting.value = false;
     Swal.fire("Gagal", "Terjadi kesalahan server", "error");
+  } finally {
+    isSubmitting.value = false;
   }
 }
 

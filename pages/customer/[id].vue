@@ -91,7 +91,12 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-if="paginatedTransaksi.length === 0">
+            <tr v-if="isLoading">
+              <td colspan="7" class="cd-table-empty">
+                <TableLoadingState />
+              </td>
+            </tr>
+            <tr v-else-if="paginatedTransaksi.length === 0">
               <td colspan="7" class="cd-table-empty">Tidak ada data transaksi.</td>
             </tr>
             <tr v-for="(trx, i) in paginatedTransaksi" :key="i">
@@ -168,6 +173,7 @@ const url = config.public.apiBase
 
 const customerData  = ref(null)
 const transactions  = ref([])
+const isLoading      = ref(true)
 const totalPembelian = ref(0)
 const totalTransaksi = ref(0)
 const searchQuery   = ref('')
@@ -186,6 +192,8 @@ async function fetchData() {
     totalTransaksi.value = d.total_transaksi
   } catch (e) {
     console.error('Gagal memuat detail customer:', e)
+  } finally {
+    isLoading.value = false
   }
 }
 

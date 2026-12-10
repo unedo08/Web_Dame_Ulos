@@ -1,6 +1,7 @@
 import { ref, computed, onMounted, nextTick, watch } from "vue";
 import { useRuntimeConfig } from "#imports";
 import Swal from "sweetalert2";
+import { transitionAfterSubmit } from "~/utils/submitTransition";
 import * as XLSX from "xlsx";
 import { useRouter } from "vue-router";
 
@@ -27,6 +28,7 @@ export function useEntry() {
     const showRiwayatModal = ref(false);
     const riwayatLoading = ref(false);
     const riwayatData = ref([]);
+    const isTableLoading = ref(true);
 
     const barangDatabase = ref([]);
     const listBarang = ref([]);
@@ -44,6 +46,7 @@ export function useEntry() {
     const barangMap = ref({});
     const isSubmitting = ref(false);
     const isSubmittingSize = ref(false);
+    const isSubmittingStock = ref(false);
     const pengirimanStatus = ref("");
     const inputKodeDesc = ref(null);
     const inputKodeSize = ref(null);
@@ -66,6 +69,7 @@ export function useEntry() {
             await getListBarangTemp();
         } catch (error) {
             console.error("Gagal mengambil data barang: ", error);
+            isTableLoading.value = false;
         }
     });
 
@@ -230,21 +234,34 @@ export function useEntry() {
         }
     }
 
-    async function handleSend(data) {
-        const pengiriman_id = await sendOrder(selectedId.value, data);
+    async function handleSend(data, done) {
+        const startedAt = Date.now();
+        try {
+            const pengiriman_id = await sendOrder(selectedId.value, data);
 
-        if (!pengiriman_id) return;
+            if (!pengiriman_id) {
+                done?.(false);
+                return;
+            }
 
-        await updatePengiriman(
-            pengiriman_id,
-            data.nama_akun,
-            pengirimanStatus.value
-        );
+            await updatePengiriman(
+                pengiriman_id,
+                data.nama_akun,
+                pengirimanStatus.value,
+                async () => {
+                    await transitionAfterSubmit(startedAt, () => {
+                        done?.(true);
+                    });
+                }
+            );
 
-        showSendModal.value = false;
+            showSendModal.value = false;
+        } catch (err) {
+            done?.(false);
+        }
     }
 
-    async function updatePengiriman(pengiriman_id, namaAkun, status) {
+    async function updatePengiriman(pengiriman_id, namaAkun, status, onDone) {
         await $api.put(
             `${url.value}/api/pengiriman-barang/${pengiriman_id}`,
             {
@@ -252,6 +269,8 @@ export function useEntry() {
                 pengirimanBarang_status: status,
             }
         );
+
+        await onDone?.();
 
         Swal.fire({
             icon: "success",
@@ -389,6 +408,8 @@ export function useEntry() {
 
         } catch (error) {
             console.error("Gagal Memuat Data Barang: ", error);
+        } finally {
+            isTableLoading.value = false;
         }
     }
 
@@ -863,6 +884,7 @@ export function useEntry() {
     }
 
     async function submitBarang() {
+        if (isSubmitting.value) return;
         const requiredFields = [
             "code_id",
             "barangentry_nama",
@@ -895,6 +917,7 @@ export function useEntry() {
             return;
         }
 
+        const startedAt = Date.now();
         isSubmitting.value = true;
 
         try {
@@ -925,9 +948,12 @@ export function useEntry() {
 
             await getListBarangTemp();
 
-            selectedBarang.value = {};
-            showModalAdd.value = false;
-            modalOpen.value = false;
+            await transitionAfterSubmit(startedAt, () => {
+                isSubmitting.value = false;
+                selectedBarang.value = {};
+                showModalAdd.value = false;
+                modalOpen.value = false;
+            });
 
             Swal.fire({
                 title: "Sukses!",
@@ -940,6 +966,7 @@ export function useEntry() {
 
         } catch (error) {
             console.error("Gagal meyimpan barang:", error);
+            isSubmitting.value = false;
 
         } finally {
             isSubmitting.value = false;
@@ -982,6 +1009,7 @@ export function useEntry() {
     }
 
     async function submitSizeBarang() {
+        if (isSubmittingSize.value) return;
         const requiredFields = [
             "code_id",
             "ukuran_ulos"
@@ -1006,6 +1034,7 @@ export function useEntry() {
             return;
         }
 
+        const startedAt = Date.now();
         isSubmittingSize.value = true;
 
         try {
@@ -1052,9 +1081,12 @@ export function useEntry() {
 
             await getListBarangTemp();
 
-            selectedBarang.value = {};
-            showModalAddSize.value = false;
-            modalOpen.value = false;
+            await transitionAfterSubmit(startedAt, () => {
+                isSubmittingSize.value = false;
+                selectedBarang.value = {};
+                showModalAddSize.value = false;
+                modalOpen.value = false;
+            });
 
             Swal.fire({
                 title: "Sukses!",
@@ -1067,6 +1099,7 @@ export function useEntry() {
 
         } catch (error) {
             console.error("Gagal menyimpan size:", error);
+            isSubmittingSize.value = false;
 
         } finally {
             isSubmittingSize.value = false;
@@ -1145,10 +1178,13 @@ export function useEntry() {
     };
 
     const editStockSubmit = async () => {
+        if (isSubmittingStock.value) return;
         const barangId = selectedBarang.value?.barangentry_id;
 
         if (!barangId) return;
 
+        const startedAt = Date.now();
+        isSubmittingStock.value = true;
         try {
             const responseEdit = await $api.post(
                 `${url.value}/api/entrybarang/${barangId}/updateStok`,
@@ -1157,9 +1193,13 @@ export function useEntry() {
                 }
             );
 
+            await transitionAfterSubmit(startedAt, () => {
+                isSubmittingStock.value = false;
+                if (responseEdit.data.code == 200) {
+                    showModalEditStock.value = false;
+                }
+            });
             if (responseEdit.data.code == 200) {
-                showModalEditStock.value = false;
-
                 Swal.fire({
                     title: "Berhasil!",
                     text: "Stock Berhasil di update.",
@@ -1173,6 +1213,7 @@ export function useEntry() {
 
         } catch (error) {
             console.error("error", error);
+            isSubmittingStock.value = false;
 
             Swal.fire({
                 title: "Gagal!",
@@ -1180,6 +1221,8 @@ export function useEntry() {
                 icon: "error",
                 timer: 1500,
             });
+        } finally {
+            isSubmittingStock.value = false;
         }
     };
 
@@ -1575,6 +1618,7 @@ export function useEntry() {
     });
 
     watch(activeTab, () => {
+        isTableLoading.value = true;
         getListBarangTemp();
     });
 
@@ -1600,6 +1644,7 @@ export function useEntry() {
         showSendModal,
         showRiwayatModal,
         riwayatLoading,
+        isTableLoading,
         riwayatData,
         barangDatabase,
         listBarang,
@@ -1616,6 +1661,7 @@ export function useEntry() {
         barangMap,
         isSubmitting,
         isSubmittingSize,
+        isSubmittingStock,
         pengirimanStatus,
         inputKodeDesc,
         inputKodeSize,

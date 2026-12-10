@@ -65,7 +65,10 @@
             </table>
 
             <!-- EMPTY STATE -->
-            <div v-if="filteredUsers.length === 0" class="staff-empty">
+            <div v-if="isLoadingUsers" class="staff-empty">
+                <TableLoadingState />
+            </div>
+            <div v-else-if="filteredUsers.length === 0" class="staff-empty">
                 <EmptyState
                     :search-query="searchQuery"
                     title="Data staff tidak ditemukan"
@@ -165,8 +168,13 @@
                         Batal
                     </button>
 
-                    <button class="staff-btn-simpan" @click="submitUpdateUser">
-                        Simpan
+                    <button class="staff-btn-simpan inline-flex items-center justify-center" :disabled="isSubmittingEdit" @click="submitUpdateUser">
+                        <svg v-if="isSubmittingEdit" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+                        </svg>
+                        {{ isSubmittingEdit ? "Menyimpan..." : "Simpan" }}
                     </button>
                 </div>
             </div>
@@ -243,8 +251,13 @@
                         Batal
                     </button>
 
-                    <button class="staff-btn-simpan" @click="submitAddUser">
-                        Simpan
+                    <button class="staff-btn-simpan inline-flex items-center justify-center" :disabled="isSubmittingAdd" @click="submitAddUser">
+                        <svg v-if="isSubmittingAdd" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+                        </svg>
+                        {{ isSubmittingAdd ? "Menyimpan..." : "Simpan" }}
                     </button>
                 </div>
             </div>
@@ -262,6 +275,9 @@ const {
     isAddModal,
     errors,
     isEditModal,
+    isSubmittingAdd,
+    isSubmittingEdit,
+    isLoadingUsers,
     addForm,
     editForm,
     filteredUsers,

@@ -51,7 +51,10 @@
         </tbody>
       </table>
 
-      <div v-if="filteredData.length === 0" class="pm-empty">
+      <div v-if="isFetching" class="pm-empty table-loading-container">
+        <TableLoadingState />
+      </div>
+      <div v-else-if="filteredData.length === 0" class="pm-empty">
         <EmptyState
           :search-query="search"
           title="Data jenis benang tidak ditemukan"
@@ -106,6 +109,7 @@
             Jenis Benang <span class="pm-required">*</span>
           </label>
           <input
+            ref="autoFocusField"
             v-model="form.jenisbenang_nama"
             type="text"
             placeholder="Masukkan jenis benang"
@@ -134,11 +138,16 @@
         <div class="pm-modal-footer form-add-actions">
           <button class="pm-btn-batal" @click="closeModal">Batal</button>
           <button
-            class="pm-btn-simpan"
+            class="pm-btn-simpan inline-flex items-center justify-center"
             :disabled="!form.jenisbenang_nama.trim() || isLoading"
             @click="handleSave"
           >
-            Simpan
+            <svg v-if="isLoading" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+              xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+            </svg>
+            {{ isLoading ? "Menyimpan..." : "Simpan" }}
           </button>
         </div>
       </div>
@@ -148,9 +157,10 @@
 
 <script setup>
 import "@/assets/css/payment-method.css";
-import { onMounted } from "vue";
+import { onMounted, ref } from "vue";
 import { MagnifyingGlassIcon, PencilIcon, TrashIcon } from "@heroicons/vue/24/outline";
 import { useJenisBenang } from "@/composables/useJenisBenang";
+import { useFocusOnOpen } from "@/composables/useFocusOnOpen";
 
 const {
   search,
@@ -159,6 +169,7 @@ const {
   isModalOpen,
   isEditMode,
   isLoading,
+  isFetching,
   form,
   filteredData,
   paginatedData,
@@ -175,6 +186,9 @@ const {
   statusLabel,
   getDisplayDate,
 } = useJenisBenang();
+
+const autoFocusField = ref(null);
+useFocusOnOpen(isModalOpen, autoFocusField);
 
 async function handleSave() {
   const { default: Swal } = await import("sweetalert2");
@@ -200,8 +214,8 @@ async function handleSave() {
 async function confirmDelete(item) {
   const { default: Swal } = await import("sweetalert2");
   const result = await Swal.fire({
-    title: "Hapus Jenis Benang?",
-    text: `"${item.jenisbenang_nama}" akan dihapus.`,
+    title: "Hapus Data Jenis Benang?",
+    html: `Data jenis benang "<strong>${item.jenisbenang_nama}</strong>" akan dihapus permanen dan tidak dapat dibatalkan.`,
     icon: "warning",
     showCancelButton: true,
     confirmButtonColor: "#d33",

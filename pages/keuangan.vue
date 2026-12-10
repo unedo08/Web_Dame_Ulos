@@ -66,7 +66,12 @@
                             </div>
                         </td>
                     </tr>
-                    <tr v-if="financeData.length === 0">
+                    <tr v-if="isLoadingData">
+                        <td colspan="8" class="empty-table">
+                            <TableLoadingState />
+                        </td>
+                    </tr>
+                    <tr v-else-if="financeData.length === 0">
                         <td colspan="8" class="empty-table">
                             <EmptyState
                                 :search-query="search"
@@ -197,8 +202,13 @@
                     <button class="btn-cancel" @click="closeModal">
                         Batal
                     </button>
-                    <button class="btn-save" @click="saveData">
-                        Simpan
+                    <button class="btn-save inline-flex items-center justify-center" :disabled="isSubmitting" @click="saveData">
+                        <svg v-if="isSubmitting" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+                        </svg>
+                        {{ isSubmitting ? "Menyimpan..." : "Simpan" }}
                     </button>
                 </div>
             </div>
@@ -214,6 +224,8 @@ import { useKeuangan } from "@/composables/useKeuangan";
 const {
     financeData,
     isModalOpen,
+    isSubmitting,
+    isLoadingData,
     form,
     errors,
     jenisPengeluaran,

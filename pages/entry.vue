@@ -63,7 +63,10 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-if="(isSearchActive ? filteredBarang : pagination).length === 0">
+            <tr v-if="isTableLoading">
+              <td colspan="14"><TableLoadingState /></td>
+            </tr>
+            <tr v-else-if="(isSearchActive ? filteredBarang : pagination).length === 0">
               <td colspan="14">
                 <EmptyState
                   :search-query="searchQuery"
@@ -72,7 +75,7 @@
                 />
               </td>
             </tr>
-            <tr v-for="barang in isSearchActive ? filteredBarang : pagination" :key="barang.kode_barang"
+            <tr v-for="barang in isSearchActive ? filteredBarang : pagination" v-show="!isTableLoading" :key="barang.kode_barang"
               class="odd:bg-white even:bg-gray-50 hover:bg-gray-100">
               <td class="px-4 py-2">
                 {{ formatTanggal(barang.created_at) }}
@@ -210,7 +213,10 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-if="(isSearchActive ? filteredBarang : pagination).length === 0">
+            <tr v-if="isTableLoading">
+              <td colspan="15"><TableLoadingState /></td>
+            </tr>
+            <tr v-else-if="(isSearchActive ? filteredBarang : pagination).length === 0">
               <td colspan="14">
                 <EmptyState
                   :search-query="searchQuery"
@@ -219,7 +225,7 @@
                 />
               </td>
             </tr>
-            <tr v-for="barang in isSearchActive ? filteredBarang : pagination" :key="barang.kode_barang"
+            <tr v-for="barang in isSearchActive ? filteredBarang : pagination" v-show="!isTableLoading" :key="barang.kode_barang"
               class="odd:bg-white even:bg-gray-50 hover:bg-gray-100">
               <td class="px-4 py-2">
                 {{ formatTanggal(barang.created_at) }}
@@ -388,7 +394,10 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-if="(isSearchActive ? filteredBarang : pagination).length === 0">
+            <tr v-if="isTableLoading">
+              <td colspan="15"><TableLoadingState /></td>
+            </tr>
+            <tr v-else-if="(isSearchActive ? filteredBarang : pagination).length === 0">
               <td colspan="14">
                 <EmptyState
                   :search-query="searchQuery"
@@ -397,7 +406,7 @@
                 />
               </td>
             </tr>
-            <tr v-for="barang in isSearchActive ? filteredBarang : pagination" :key="barang.kode_barang"
+            <tr v-for="barang in isSearchActive ? filteredBarang : pagination" v-show="!isTableLoading" :key="barang.kode_barang"
               class="odd:bg-white even:bg-gray-50 hover:bg-gray-100">
               <!-- <pre>{{ barang }}</pre> -->
               <td class="px-4 py-2">
@@ -638,8 +647,13 @@
             Batal
           </button>
           <button @click="submitBarang" :disabled="isSubmitting"
-            class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">
-            {{ isSubmitting ? 'Sedang Menyimpan' : 'Simpan' }}
+            class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center">
+            <svg v-if="isSubmitting" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+              xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+            </svg>
+            {{ isSubmitting ? 'Menyimpan...' : 'Simpan' }}
           </button>
         </div>
       </div>
@@ -703,8 +717,13 @@
             Batal
           </button>
           <button @click="submitSizeBarang" :disabled="isSubmittingSize"
-            class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">
-            {{ isSubmittingSize ? 'Sedang Meyimpan' : 'Simpan' }}
+            class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center">
+            <svg v-if="isSubmittingSize" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+              xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+            </svg>
+            {{ isSubmittingSize ? 'Menyimpan...' : 'Simpan' }}
           </button>
         </div>
       </div>
@@ -853,8 +872,13 @@
           <button class="px-4 py-2 bg-gray-300 text-sm rounded hover:bg-gray-400" @click="showModalEditStock = false">
             Batal
           </button>
-          <button class="px-4 py-2 bg-blue-500 text-white text-sm rounded hover:bg-blue-600" @click="editStockSubmit">
-            Simpan
+          <button class="px-4 py-2 bg-blue-500 text-white text-sm rounded hover:bg-blue-600 disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center" :disabled="isSubmittingStock" @click="editStockSubmit">
+            <svg v-if="isSubmittingStock" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+              xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+            </svg>
+            {{ isSubmittingStock ? 'Menyimpan...' : 'Simpan' }}
           </button>
         </div>
       </div>
@@ -937,6 +961,7 @@ const {
   showSendModal,
   showRiwayatModal,
   riwayatLoading,
+  isTableLoading,
   riwayatData,
   barangDatabase,
   listBarang,
@@ -953,6 +978,7 @@ const {
   barangMap,
   isSubmitting,
   isSubmittingSize,
+  isSubmittingStock,
   pengirimanStatus,
   inputKodeDesc,
   inputKodeSize,

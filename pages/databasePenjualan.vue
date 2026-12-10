@@ -43,7 +43,10 @@
         </thead>
 
         <tbody>
-          <tr v-if="paginatedTransaksi.length === 0">
+          <tr v-if="isLoadingData">
+            <td colspan="14"><TableLoadingState /></td>
+          </tr>
+          <tr v-else-if="paginatedTransaksi.length === 0">
             <td colspan="14">
               <EmptyState
                 :search-query="searchQuery"
@@ -57,23 +60,23 @@
               trxIndex % 2 === 0 ? 'bg-white' : 'bg-gray-50',
               i === 0 ? 'group-start' : ''
             ]">
-              <td v-if="i === 0" :rowspan="trx.items.length" class="text-left align-top px-2 py-1">
+              <td v-if="i === 0" :rowspan="trx.items.length" class="text-left">
                 {{ formatDate(trx.created_at) }}
               </td>
 
-              <td v-if="i === 0" :rowspan="trx.items.length" class="text-left align-top px-2 py-1">
+              <td v-if="i === 0" :rowspan="trx.items.length" class="text-left">
                 {{ trx.customer_nama }}
               </td>
 
-              <td v-if="i === 0" :rowspan="trx.items.length" class="text-left align-top px-2 py-1">
+              <td v-if="i === 0" :rowspan="trx.items.length" class="text-left">
                 {{ trx.transaksi_tipe }}
               </td>
 
-              <td v-if="i === 0" :rowspan="trx.items.length" class="text-left align-top px-2 py-1">
+              <td v-if="i === 0" :rowspan="trx.items.length" class="text-left">
                 {{ trx.transaksi_acara || "-" }}
               </td>
 
-              <td class="text-left align-top px-2 py-1">
+              <td class="text-left">
                 {{ trx.transaksi_tipe === 'Offline' ? "Offline" : item.transaksi_platform }}
               </td>
               <td>{{ item.code_nama || "-" }}</td>
@@ -198,6 +201,7 @@ const {
     trx_id,
     currentPage,
     itemsPerPage,
+    isLoadingData,
 
     activeDropdown,
     closeActionDropdown,

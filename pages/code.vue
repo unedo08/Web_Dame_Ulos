@@ -27,7 +27,10 @@
           </thead>
 
           <tbody>
-            <tr v-if="pagination.length === 0">
+            <tr v-if="isLoading">
+              <td colspan="5"><TableLoadingState /></td>
+            </tr>
+            <tr v-else-if="pagination.length === 0">
               <td colspan="5">
                 <EmptyState
                   :search-query="searchQuery"
@@ -140,8 +143,13 @@
               Batal
             </button>
             <button type="submit" :disabled="isSubmitting"
-              class="px-4 py-2 bg-cyan-600 text-white rounded-md hover:bg-cyan-700 disabled:bg-gray-400">
-              {{ isSubmitting ? "Saving..." : "              Simpan" }}
+              class="px-4 py-2 bg-cyan-600 text-white rounded-md hover:bg-cyan-700 disabled:bg-gray-400 disabled:cursor-not-allowed inline-flex items-center justify-center">
+              <svg v-if="isSubmitting" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+              </svg>
+              {{ isSubmitting ? "Menyimpan..." : "Simpan" }}
             </button>
           </div>
         </form>
@@ -175,11 +183,13 @@
 <script setup>
 import { ref, computed, onMounted, watch, nextTick } from "vue";
 import Swal from "sweetalert2";
+import { transitionAfterSubmit } from "~/utils/submitTransition";
 import { useRuntimeConfig } from "#imports";
 const { $api } = useNuxtApp();
 const kodebarang = ref(null);
 const searchQuery = ref("");
 const barang = ref([]);
+const isLoading = ref(true);
 const newProduct = ref({
   jenisbarang_nama: "",
   jenisbarang_kode: "",
@@ -207,6 +217,8 @@ const fetchData = async () => {
     }));
   } catch (error) {
     console.error("Error fetching data:", error);
+  } finally {
+    isLoading.value = false;
   }
 };
 
@@ -273,6 +285,7 @@ const openModal = () => {
 
 const closeModal = () => {
   isModalOpen.value = false;
+  isSubmitting.value = false;
   newProduct.value = { jenisbarang_nama: "", jenisbarang_kode: "", jenisbarang_jumlah: 0 };
   errors.value = {};
 };
@@ -297,6 +310,7 @@ const submitProduct = async () => {
     return;
   }
 
+  const startedAt = Date.now();
   isSubmitting.value = true;
   try {
     const response = await $api.post(`${url.value}/api/jenisbarang`, {
@@ -306,12 +320,16 @@ const submitProduct = async () => {
     });
 
     if (response.status === 201) {
+      await transitionAfterSubmit(startedAt, () => {
+        isSubmitting.value = false;
+        closeModal();
+        fetchData();
+      });
       await Swal.fire("Berhasil!", "Produk berhasil ditambahkan.", "success");
-      closeModal();
-      fetchData();
     }
   } catch (error) {
     console.error("Error adding product:", error);
+    isSubmitting.value = false;
     Swal.fire("Gagal!", "Terjadi kesalahan saat menambahkan produk.", "error");
   } finally {
     isSubmitting.value = false;

@@ -11,6 +11,7 @@ export function useStaff() {
     const url = ref("");
     const searchQuery = ref("");
     const users = ref([]);
+    const isLoadingUsers = ref(true);
 
     const itemsPerPage = ref(10);
     const currentPage = ref(1);
@@ -22,6 +23,8 @@ export function useStaff() {
 
     const isAddModal = ref(false);
     const isEditModal = ref(false);
+    const isSubmittingAdd = ref(false);
+    const isSubmittingEdit = ref(false);
 
     const errors = ref({});
 
@@ -70,6 +73,8 @@ export function useStaff() {
 
         } catch (err) {
             console.error(err);
+        } finally {
+            isLoadingUsers.value = false;
         }
     };
 
@@ -93,6 +98,8 @@ export function useStaff() {
     };
 
     const submitUpdateUser = async () => {
+        if (isSubmittingEdit.value) return;
+        isSubmittingEdit.value = true;
         try {
             await $api.put(
                 `${url.value}/api/user/${editForm.value.id}`,
@@ -103,22 +110,26 @@ export function useStaff() {
                 }
             );
 
+            isSubmittingEdit.value = false;
+            isEditModal.value = false;
+
             Swal.fire(
                 "Berhasil",
                 "User berhasil diperbarui",
                 "success"
             );
 
-            isEditModal.value = false;
-
             fetchUsers();
 
         } catch (err) {
+            isSubmittingEdit.value = false;
             Swal.fire(
                 "Gagal",
                 err.response?.data?.message || "Update user gagal",
                 "error"
             );
+        } finally {
+            isSubmittingEdit.value = false;
         }
     };
 
@@ -315,6 +326,7 @@ export function useStaff() {
     };
 
     const submitAddUser = async () => {
+        if (isSubmittingAdd.value) return;
         resetErrors();
 
         const {
@@ -353,6 +365,7 @@ export function useStaff() {
         }
 
         // SUBMIT API
+        isSubmittingAdd.value = true;
 
         try {
             await $api.post(
@@ -366,23 +379,27 @@ export function useStaff() {
                 }
             );
 
+            isSubmittingAdd.value = false;
+            closeAddModal();
+
             Swal.fire(
                 "Berhasil",
                 "Staff berhasil ditambahkan",
                 "success"
             );
 
-            closeAddModal();
-
             fetchUsers();
 
         } catch (err) {
+            isSubmittingAdd.value = false;
             Swal.fire(
                 "Gagal",
                 err.response?.data?.message ||
                 "Gagal menambah user",
                 "error"
             );
+        } finally {
+            isSubmittingAdd.value = false;
         }
     };
 
@@ -404,8 +421,8 @@ export function useStaff() {
 
     const deleteUser = async (id, name) => {
         const confirm = await Swal.fire({
-            title: "Hapus Staff?",
-            text: `Yakin ingin menghapus ${name}?`,
+            title: "Hapus Data Staff?",
+            html: `Data staff "<strong>${name}</strong>" akan dihapus permanen dan tidak dapat dibatalkan.`,
             icon: "warning",
             showCancelButton: true,
             confirmButtonText: "Ya, Hapus",
@@ -449,6 +466,7 @@ export function useStaff() {
         // STATE
         searchQuery,
         users,
+        isLoadingUsers,
         itemsPerPage,
         currentPage,
 
@@ -459,6 +477,8 @@ export function useStaff() {
 
         isAddModal,
         isEditModal,
+        isSubmittingAdd,
+        isSubmittingEdit,
         errors,
 
         // FORM

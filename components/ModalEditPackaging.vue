@@ -35,8 +35,13 @@
         <button @click="closeModal" class="packaging-btn-cancel">
           Batal
         </button>
-        <button @click="submitForm" class="packaging-btn-save">
-          Simpan
+        <button @click="submitForm" :disabled="isSubmitting" class="packaging-btn-save inline-flex items-center justify-center">
+          <svg v-if="isSubmitting" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+          </svg>
+          {{ isSubmitting ? 'Menyimpan...' : 'Simpan' }}
         </button>
       </div>
     </div>
@@ -59,13 +64,17 @@ const props = defineProps({
 
 const emit = defineEmits(["close", "save", "openPreview"]);
 
+const isSubmitting = ref(false);
+
 const submitForm = async () => {
+  if (isSubmitting.value) return;
   const barangTerpilih = props.barang.filter(item => item.is_check);
   if (barangTerpilih.length === 0) {
     Swal.fire("Gagal!", "Pilih minimal satu barang.", "warning");
     return;
   }
 
+  isSubmitting.value = true;
   try {
     for (const item of barangTerpilih) {
       await $api.post(`${url}/api/packaging`, {
@@ -75,6 +84,7 @@ const submitForm = async () => {
       });
     }
 
+    isSubmitting.value = false;
     emit("save");
 
     emit("openPreview", {
@@ -87,7 +97,10 @@ const submitForm = async () => {
 
   } catch (error) {
     console.error(error);
+    isSubmitting.value = false;
     Swal.fire("Error!", "Gagal menyimpan data", "error");
+  } finally {
+    isSubmitting.value = false;
   }
 };
 

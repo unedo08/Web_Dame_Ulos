@@ -93,7 +93,12 @@
         </thead>
 
         <tbody>
-          <tr v-if="paginatedCustomer.length === 0">
+          <tr v-if="isLoading">
+            <td colspan="8" class="cl-empty">
+              <TableLoadingState />
+            </td>
+          </tr>
+          <tr v-else-if="paginatedCustomer.length === 0">
             <td colspan="8" class="cl-empty">
               <EmptyState
                 :search-query="searchQuery"
@@ -176,6 +181,7 @@ const config = useRuntimeConfig()
 const url = config.public.apiBase
 
 const customer     = ref([])
+const isLoading    = ref(true)
 const searchQuery  = ref('')
 const currentPage  = ref(1)
 const itemsPerPage = ref(10)
@@ -198,6 +204,8 @@ async function fetchData() {
     }))
   } catch (e) {
     console.error('Error fetching customer:', e)
+  } finally {
+    isLoading.value = false
   }
 }
 
@@ -281,8 +289,8 @@ function saveCustomerId(id) {
 
 async function deleteCustomer(id, nama) {
   const confirm = await Swal.fire({
-    title: 'Hapus Customer?',
-    text: `Anda yakin ingin menghapus '${nama}'?`,
+    title: 'Hapus Data Customer?',
+    html: `Data customer "<strong>${nama}</strong>" akan dihapus permanen dan tidak dapat dibatalkan.`,
     icon: 'warning',
     showCancelButton: true,
     confirmButtonText: 'Ya, Hapus!',

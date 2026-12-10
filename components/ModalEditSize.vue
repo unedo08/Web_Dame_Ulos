@@ -43,7 +43,12 @@
             Batal
           </button>
           <button type="button" @click="submitForm" :disabled="isSubmittingEdit"
-            class="bg-cyan-600 text-white px-6 py-2 rounded-md hover:bg-cyan-700 transition disabled:bg-gray-400">
+            class="bg-cyan-600 text-white px-6 py-2 rounded-md hover:bg-cyan-700 transition disabled:bg-gray-400 disabled:cursor-not-allowed inline-flex items-center justify-center">
+            <svg v-if="isSubmittingEdit" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+              xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+            </svg>
             {{ isSubmittingEdit ? 'Menyimpan...' : 'Simpan' }}
           </button>
         </div>
@@ -55,6 +60,7 @@
 <script setup>
 import { ref, watch, onMounted } from 'vue';
 import Swal from 'sweetalert2';
+import { transitionAfterSubmit } from '~/utils/submitTransition';
 import { useRuntimeConfig } from "#imports";
 
 const url = ref("");
@@ -123,24 +129,29 @@ const loadData = async () => {
 };
 
 const submitForm = async () => {
+  if (isSubmittingEdit.value) return;
+  if (!form.value.barangentry_ukuran_ulos || form.value.barangentry_ukuran_ulos.trim() === "") {
+    Swal.fire("Gagal!", "Ukuran Ulos wajib diisi.", "error");
+    return;
+  }
+
+  const startedAt = Date.now();
   isSubmittingEdit.value = true;
   try {
-    if (!form.value.barangentry_ukuran_ulos || form.value.barangentry_ukuran_ulos.trim() === "") {
-      Swal.fire("Gagal!", "Ukuran Ulos wajib diisi.", "error");
-      isSubmittingEdit.value = false;
-      return;
-    }
-
     const payload = {
       barangentry_code_id: String(form.value.barangentry_code_id),
       barangentry_ukuran_ulos: form.value.barangentry_ukuran_ulos,
       barangentry_ukuran_mandar: form.value.barangentry_ukuran_mandar,
     }
     await $api.put(`${url.value}/api/entrybarang/ready-stock-size/${props.id}`, payload);
+    await transitionAfterSubmit(startedAt, () => {
+      isSubmittingEdit.value = false;
+      emit('saved');
+      closeModal();
+    });
     await Swal.fire("Berhasil", "Data berhasil disimpan!", "success");
-    emit('saved');
-    closeModal();
   } catch (err) {
+    isSubmittingEdit.value = false;
     Swal.fire("Gagal", "Gagal menyimpan data!", "error");
   } finally {
     isSubmittingEdit.value = false;

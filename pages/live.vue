@@ -51,7 +51,10 @@
           </thead>
 
           <tbody>
-            <tr v-if="totalGroups === 0">
+            <tr v-if="isLoadingData">
+              <td colspan="8"><TableLoadingState /></td>
+            </tr>
+            <tr v-else-if="totalGroups === 0">
               <td colspan="8">
                 <EmptyState
                   :search-query="searchQuery"
@@ -61,7 +64,7 @@
               </td>
             </tr>
             <template v-for="(items, akun) in paginatedGroupedData" :key="akun">
-              <tr v-for="(pengiriman, index) in items" :class="[
+              <tr v-for="(pengiriman, index) in items" v-show="!isLoadingData" :class="[
                 index % 2 === 0 ? 'bg-white' : 'bg-gray-50',
                 index === items.length - 1 ? 'border-b-2 border-gray-200' : '',
               ]">
@@ -183,7 +186,19 @@
           </thead>
 
           <tbody>
-            <tr v-for="(pengiriman, index) in pagination" :key="pengiriman.pengirimanBarang_id">
+            <tr v-if="isLoadingData">
+              <td colspan="4"><TableLoadingState /></td>
+            </tr>
+            <tr v-else-if="pagination.length === 0">
+              <td colspan="4">
+                <EmptyState
+                  :search-query="searchQuery"
+                  title="Data transaksi tidak ditemukan"
+                  message="Belum ada data transaksi."
+                />
+              </td>
+            </tr>
+            <tr v-for="(pengiriman, index) in pagination" v-show="!isLoadingData" :key="pengiriman.pengirimanBarang_id">
               <td>{{ index + 1 }}</td>
               <td>{{ pengiriman.live_order_nama_akun }}</td>
               <td>{{ pengiriman.jumlah }}</td>
@@ -336,7 +351,12 @@
           </button>
 
           <button type="submit" :disabled="isSubmitting"
-            class="px-4 py-2 bg-cyan-600 text-white rounded-md hover:bg-cyan-700">
+            class="px-4 py-2 bg-cyan-600 text-white rounded-md hover:bg-cyan-700 disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center">
+            <svg v-if="isSubmitting" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+              xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+            </svg>
             {{ isSubmitting ? "Menyimpan..." : "Simpan" }}
           </button>
         </div>
@@ -428,7 +448,12 @@
           </button>
 
           <button type="submit" :disabled="isSubmittingEdit"
-            class="px-4 py-2 bg-cyan-600 text-white rounded-md hover:bg-cyan-700">
+            class="px-4 py-2 bg-cyan-600 text-white rounded-md hover:bg-cyan-700 disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center">
+            <svg v-if="isSubmittingEdit" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+              xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+            </svg>
             {{ isSubmittingEdit ? "Menyimpan..." : "Simpan" }}
           </button>
         </div>
@@ -447,6 +472,7 @@ import { useLive } from "~/composables/useLive";
 const {
   pengirimanData,
   transactionData,
+  isLoadingData,
   searchQuery,
   activeTab,
   currentPage,

@@ -46,8 +46,7 @@
                     </thead>
                     <tbody>
                         <tr v-if="masukLoading">
-                            <td :colspan="isSuperAdmin ? 7 : 6" style="text-align:center;padding:32px;color:#9ca3af">
-                                Memuat data...</td>
+                            <td :colspan="isSuperAdmin ? 7 : 6"><TableLoadingState /></td>
                         </tr>
                         <tr v-else-if="masukPaginated.length === 0" class="bk-empty-row">
                             <td :colspan="isSuperAdmin ? 7 : 6">
@@ -162,7 +161,7 @@
                     </thead>
                     <tbody>
                         <tr v-if="stokLoading">
-                            <td colspan="4" style="text-align:center;padding:32px;color:#9ca3af">Memuat data...</td>
+                            <td colspan="4"><TableLoadingState /></td>
                         </tr>
                         <tr v-else-if="stokPaginated.length === 0" class="bk-empty-row">
                             <td colspan="4">
@@ -276,7 +275,7 @@
                     </thead>
                     <tbody>
                         <tr v-if="keluarLoading">
-                            <td colspan="11" style="text-align:center;padding:32px;color:#9ca3af">Memuat data...</td>
+                            <td colspan="11"><TableLoadingState /></td>
                         </tr>
                         <tr v-else-if="keluarPaginated.length === 0" class="bk-empty-row">
                             <td colspan="11">
@@ -384,7 +383,7 @@
                 <div class="bk-modal-body">
                     <div class="bk-form-group">
                         <label>Warna Barang <span class="bk-required">*</span></label>
-                        <input v-model="paForm.warna" type="text" placeholder="Masukkan warna barang"
+                        <input ref="paColorInput" v-model="paForm.warna" type="text" placeholder="Masukkan warna barang"
                             :class="{ 'is-invalid': paErrors.warna }" />
                         <small v-if="paErrors.warna">{{ paErrors.warna }}</small>
                     </div>
@@ -414,7 +413,12 @@
                 </div>
                 <div class="bk-modal-footer form-add-actions">
                     <button class="bk-btn-cancel" @click="closePa">Batal</button>
-                    <button class="bk-btn-save" :disabled="paSubmitting" @click="submitPa">
+                    <button class="bk-btn-save inline-flex items-center justify-center" :disabled="paSubmitting" @click="submitPa">
+                        <svg v-if="paSubmitting" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+                        </svg>
                         {{ paSubmitting ? "Menyimpan..." : "Simpan" }}
                     </button>
                 </div>
@@ -431,7 +435,7 @@
                 <div class="bk-modal-body">
                     <div class="bk-form-group">
                         <label>Warna Benang <span class="bk-required">*</span></label>
-                        <input v-model="txForm.warna" type="text" placeholder="Masukkan warna benang"
+                        <input ref="textileColorInput" v-model="txForm.warna" type="text" placeholder="Masukkan warna benang"
                             :class="{ 'is-invalid': txErrors.warna }" />
                         <small v-if="txErrors.warna">{{ txErrors.warna }}</small>
                     </div>
@@ -453,7 +457,12 @@
                 </div>
                 <div class="bk-modal-footer form-add-actions">
                     <button class="bk-btn-cancel" @click="closeTx">Batal</button>
-                    <button class="bk-btn-save" :disabled="txSubmitting" @click="submitTx">
+                    <button class="bk-btn-save inline-flex items-center justify-center" :disabled="txSubmitting" @click="submitTx">
+                        <svg v-if="txSubmitting" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+                        </svg>
                         {{ txSubmitting ? "Menyimpan..." : "Simpan" }}
                     </button>
                 </div>
@@ -499,7 +508,12 @@
                 </div>
                 <div class="bk-modal-footer form-add-actions">
                     <button class="bk-btn-cancel" @click="closeMasukEdit">Batal</button>
-                    <button class="bk-btn-save" :disabled="masukEditSubmitting" @click="submitMasukEdit">
+                    <button class="bk-btn-save inline-flex items-center justify-center" :disabled="masukEditSubmitting" @click="submitMasukEdit">
+                        <svg v-if="masukEditSubmitting" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+                        </svg>
                         {{ masukEditSubmitting ? "Menyimpan..." : "Simpan" }}
                     </button>
                 </div>
@@ -516,7 +530,7 @@
                 <div class="bk-modal-body">
                     <div class="bk-form-group">
                         <label>Nama Penenun <span class="bk-required">*</span></label>
-                        <input v-model="keluarForm.nama_penenun" type="text" placeholder="Masukkan nama penenun"
+                        <input ref="keluarWeaverInput" v-model="keluarForm.nama_penenun" type="text" placeholder="Masukkan nama penenun"
                             :class="{ 'is-invalid': keluarErrors.nama_penenun }" />
                         <small v-if="keluarErrors.nama_penenun">{{ keluarErrors.nama_penenun }}</small>
                     </div>
@@ -583,7 +597,12 @@
                 </div>
                 <div class="bk-modal-footer form-add-actions">
                     <button class="bk-btn-cancel" @click="closeKeluarTambah">Batal</button>
-                    <button class="bk-btn-save" :disabled="keluarSubmitting" @click="submitKeluar">
+                    <button class="bk-btn-save inline-flex items-center justify-center" :disabled="keluarSubmitting" @click="submitKeluar">
+                        <svg v-if="keluarSubmitting" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+                        </svg>
                         {{ keluarSubmitting ? "Menyimpan..." : "Simpan" }}
                     </button>
                 </div>
@@ -621,7 +640,12 @@
                 </div>
                 <div class="bk-modal-footer">
                     <button class="bk-btn-cancel" @click="closeSelesai">Batal</button>
-                    <button class="bk-btn-save" :disabled="selesaiSubmitting" @click="submitSelesai">
+                    <button class="bk-btn-save inline-flex items-center justify-center" :disabled="selesaiSubmitting" @click="submitSelesai">
+                        <svg v-if="selesaiSubmitting" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+                        </svg>
                         {{ selesaiSubmitting ? "Menyimpan..." : "Tambah" }}
                     </button>
                 </div>
@@ -662,7 +686,7 @@
         <div v-if="isMasukDeleteOpen" class="bk-modal-overlay" @click.self="cancelMasukDelete">
             <div class="bk-confirm-card">
                 <div class="bk-confirm-body">
-                    <div class="bk-confirm-icon-wrap">
+                    <div class="bk-confirm-icon-wrap bk-confirm-delete-icon-wrap">
                         <svg viewBox="0 0 80 80" fill="none" class="bk-confirm-svg">
                             <circle cx="40" cy="40" r="34" stroke="#f87171" stroke-width="4" />
                             <line x1="40" y1="26" x2="40" y2="44" stroke="#f87171" stroke-width="4.5"
@@ -670,8 +694,8 @@
                             <circle cx="40" cy="53" r="2.5" fill="#f87171" />
                         </svg>
                     </div>
-                    <div class="bk-confirm-title">Konfirmasi hapus data benang masuk</div>
-                    <div class="bk-confirm-subtitle">Apakah Anda yakin ingin menghapus data benang ini?</div>
+                    <div class="bk-confirm-title">Hapus Data Benang?</div>
+                    <div class="bk-confirm-subtitle">Data benang ini akan dihapus permanen dan tidak dapat dibatalkan.</div>
                     <div class="bk-confirm-actions">
                         <button class="bk-confirm-cancel-btn" @click="cancelMasukDelete">Batal</button>
                         <button class="bk-confirm-delete-btn" @click="confirmMasukDelete">Ya, dihapus</button>
@@ -684,7 +708,7 @@
         <div v-if="isKeluarDeleteOpen" class="bk-modal-overlay" @click.self="cancelKeluarDelete">
             <div class="bk-confirm-card">
                 <div class="bk-confirm-body">
-                    <div class="bk-confirm-icon-wrap">
+                    <div class="bk-confirm-icon-wrap bk-confirm-delete-icon-wrap">
                         <svg viewBox="0 0 80 80" fill="none" class="bk-confirm-svg">
                             <circle cx="40" cy="40" r="34" stroke="#f87171" stroke-width="4" />
                             <line x1="40" y1="26" x2="40" y2="44" stroke="#f87171" stroke-width="4.5"
@@ -692,8 +716,8 @@
                             <circle cx="40" cy="53" r="2.5" fill="#f87171" />
                         </svg>
                     </div>
-                    <div class="bk-confirm-title">Konfirmasi hapus data benang keluar</div>
-                    <div class="bk-confirm-subtitle">Apakah Anda yakin ingin menghapus data benang ini?</div>
+                    <div class="bk-confirm-title">Hapus Data Benang?</div>
+                    <div class="bk-confirm-subtitle">Data benang ini akan dihapus permanen dan tidak dapat dibatalkan.</div>
                     <div class="bk-confirm-actions">
                         <button class="bk-confirm-cancel-btn" @click="cancelKeluarDelete">Batal</button>
                         <button class="bk-confirm-delete-btn" @click="confirmKeluarDelete">Ya, dihapus</button>
@@ -732,8 +756,10 @@
 </template>
 
 <script setup>
+import { ref } from "vue";
 import "@/assets/css/barang-keluar.css";
 import "@/assets/css/benang.css";
+import { useFocusOnOpen } from "@/composables/useFocusOnOpen";
 import {
     MagnifyingGlassIcon, PencilIcon, EyeIcon, TrashIcon,
     CheckCircleIcon, ExclamationTriangleIcon,
@@ -764,4 +790,11 @@ const {
     stokPaginated, stokTotalPage, stokPaginatedPages, stokStartItem, stokEndItem, keluarPage, keluarPerPage, keluarPaginated, keluarTotalPage,
     keluarPaginatedPages, keluarStartItem, keluarEndItem,
 } = useBenang();
+
+const paColorInput = ref(null);
+const textileColorInput = ref(null);
+const keluarWeaverInput = ref(null);
+useFocusOnOpen(isPaOpen, paColorInput);
+useFocusOnOpen(isTxOpen, textileColorInput);
+useFocusOnOpen(isKeluarTambahOpen, keluarWeaverInput);
 </script>

@@ -25,7 +25,10 @@
         </tr>
       </thead>
       <tbody>
-        <tr v-if="pagination.length === 0">
+        <tr v-if="isLoading">
+          <td colspan="6"><TableLoadingState /></td>
+        </tr>
+        <tr v-else-if="pagination.length === 0">
           <td colspan="6">
             <EmptyState
               :search-query="searchQuery"
@@ -107,6 +110,7 @@ const config = useRuntimeConfig();
 const url = ref("");
 const { $api } = useNuxtApp();
 const pengirimanData = ref([]);
+const isLoading = ref(true);
 const searchQuery = ref("");
 const currentPage = ref(1);
 const itemsPerPage = ref(10);
@@ -123,6 +127,8 @@ const fetchDataPengiriman = async () => {
     pengirimanData.value = res.data.data;
   } catch (error) {
     console.error("Gagal fetch data pengiriman:", error);
+  } finally {
+    isLoading.value = false;
   }
 };
 
