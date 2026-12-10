@@ -84,7 +84,7 @@
       </section>
 
       <section class="login-image-panel" aria-label="Warisan Ulos dan Mandar Tarutung">
-        <img src="/image/Background-Login.png" alt="" class="login-image" />
+        <img src="/image/Login-pic.png" alt="" class="login-image" />
         <div class="login-image-overlay"></div>
         <div class="login-image-content">
           <span class="login-location">
@@ -421,8 +421,9 @@ definePageMeta({
   background: linear-gradient(
     180deg,
     rgba(105, 54, 64, 0.4) 0%,
-    rgba(79, 40, 50, 0.7) 48%,
-    rgba(43, 23, 28, 0.85) 100%
+    rgba(79, 40, 50, 0.7) 44%,
+    rgba(43, 23, 28, 0.9) 70%,
+    rgba(24, 10, 14, 0.97) 100%
   );
 }
 
