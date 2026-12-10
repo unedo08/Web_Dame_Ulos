@@ -84,7 +84,7 @@
       </section>
 
       <section class="login-image-panel" aria-label="Warisan Ulos dan Mandar Tarutung">
-        <img src="/image/Background-Login.png" alt="" class="login-image" />
+        <img src="/image/Login-pic.png" alt="" class="login-image" />
         <div class="login-image-overlay"></div>
         <div class="login-image-content">
           <span class="login-location">
@@ -354,17 +354,17 @@ definePageMeta({
   padding: 0 48px;
   border: 0;
   border-radius: 999px;
-  background: #693640;
+  background: #874921;
   color: #fff;
   font: inherit;
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
-  transition: background-color 160ms ease, transform 160ms ease;
+  transition: background-color 0.2s ease, transform 160ms ease;
 }
 
 .login-submit:hover:not(:disabled) {
-  background: #4f2832;
+  background: #6d351b;
 }
 
 .login-submit:active:not(:disabled) {
@@ -372,7 +372,7 @@ definePageMeta({
 }
 
 .login-submit:focus-visible {
-  outline: 3px solid rgb(105 54 64 / 28%);
+  outline: 3px solid rgb(135 73 33 / 28%);
   outline-offset: 3px;
 }
 
@@ -420,9 +420,10 @@ definePageMeta({
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(105, 54, 64, 0.4) 0%,
-    rgba(79, 40, 50, 0.7) 48%,
-    rgba(43, 23, 28, 0.85) 100%
+    rgba(105, 54, 64, 0.46) 0%,
+    rgba(79, 40, 50, 0.76) 44%,
+    rgba(43, 23, 28, 0.9) 70%,
+    rgba(24, 10, 14, 0.97) 100%
   );
 }
 
@@ -503,8 +504,8 @@ definePageMeta({
   }
 
   .login-card {
-    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1fr);
-    gap: 24px;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
+    gap: 20px;
     min-height: 630px;
   }
 
@@ -519,8 +520,8 @@ definePageMeta({
 
 @media (max-width: 700px) {
   .login-page {
-    align-items: flex-start;
-    padding: 20px 14px;
+    align-items: center;
+    padding: 24px 14px;
   }
 
   .login-card {
@@ -565,6 +566,12 @@ definePageMeta({
 
   .login-submit {
     min-height: 48px;
+  }
+}
+
+@media (max-width: 700px) and (max-height: 680px) {
+  .login-page {
+    align-items: flex-start;
   }
 }
 
