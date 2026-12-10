@@ -420,8 +420,8 @@ definePageMeta({
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(105, 54, 64, 0.4) 0%,
-    rgba(79, 40, 50, 0.7) 44%,
+    rgba(105, 54, 64, 0.46) 0%,
+    rgba(79, 40, 50, 0.76) 44%,
     rgba(43, 23, 28, 0.9) 70%,
     rgba(24, 10, 14, 0.97) 100%
   );
