@@ -204,6 +204,8 @@ export function useJenisPengeluaran() {
                 currentPage.value = totalPages.value;
             }
 
+            return true;
+
         } catch (err) {
 
             console.error("Gagal hapus data:", err);
@@ -213,6 +215,8 @@ export function useJenisPengeluaran() {
                 title: "Gagal",
                 text: "Gagal menghapus data pengeluaran",
             });
+
+            return false;
         }
     }
 

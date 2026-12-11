@@ -161,6 +161,7 @@ import { onMounted, ref } from "vue";
 import { MagnifyingGlassIcon, PencilIcon, TrashIcon } from "@heroicons/vue/24/outline";
 import { useJenisBenang } from "@/composables/useJenisBenang";
 import { useFocusOnOpen } from "@/composables/useFocusOnOpen";
+import { showSettingSuccessAlert } from "@/composables/useSettingSuccessAlert";
 
 const {
   search,
@@ -193,13 +194,13 @@ useFocusOnOpen(isModalOpen, autoFocusField);
 async function handleSave() {
   const { default: Swal } = await import("sweetalert2");
   const isEdit = isEditMode.value;
+  const itemName = form.value.jenisbenang_nama;
   const success = await saveData();
   if (success) {
-    Swal.fire({
-      title: isEdit ? "Jenis Benang Berhasil Diupdate" : "Jenis Benang Berhasil Ditambahkan",
-      icon: "success",
-      timer: 1500,
-      showConfirmButton: false,
+    await showSettingSuccessAlert({
+      action: isEdit ? "edit" : "add",
+      itemName,
+      listName: "jenis benang",
     });
   } else {
     Swal.fire({
@@ -225,8 +226,13 @@ async function confirmDelete(item) {
     reverseButtons: true,
   });
   if (result.isConfirmed) {
-    await deleteItem(item);
-    Swal.fire({ title: "Jenis Benang Berhasil Dihapus", icon: "success", timer: 1500, showConfirmButton: false });
+    if (await deleteItem(item)) {
+      await showSettingSuccessAlert({
+        action: "delete",
+        itemName: item.jenisbenang_nama,
+        listName: "jenis benang",
+      });
+    }
   }
 }
 

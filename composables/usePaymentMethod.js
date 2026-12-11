@@ -170,8 +170,10 @@ export function usePaymentMethod() {
       if (currentPage.value > totalPages.value) {
         currentPage.value = totalPages.value;
       }
+      return true;
     } catch (err) {
       console.error("Gagal hapus data:", err);
+      return false;
     }
   }
 

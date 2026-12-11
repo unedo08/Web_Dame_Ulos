@@ -215,6 +215,8 @@ export function useSumberDana() {
                 currentPage.value = totalPages.value;
             }
 
+            return true;
+
         } catch (err) {
 
             console.error("Gagal hapus data sumber dana:", err);
@@ -224,6 +226,8 @@ export function useSumberDana() {
                 title: "Gagal",
                 text: "Gagal menghapus data sumber dana",
             });
+
+            return false;
         }
     }
 

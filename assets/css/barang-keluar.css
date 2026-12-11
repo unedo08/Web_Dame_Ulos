@@ -147,6 +147,10 @@
     vertical-align: top;
 }
 
+.bk-barang-keluar-table tbody td {
+    vertical-align: middle;
+}
+
 .bk-table tr:last-child td {
     border-bottom: none;
 }
