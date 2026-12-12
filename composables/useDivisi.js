@@ -215,6 +215,8 @@ export function useDivisi() {
                 currentPage.value = totalPages.value;
             }
 
+            return true;
+
         } catch (err) {
 
             console.error("Gagal hapus data divisi:", err);
@@ -224,6 +226,8 @@ export function useDivisi() {
                 title: "Gagal",
                 text: "Gagal menghapus data divisi",
             });
+
+            return false;
         }
     }
 

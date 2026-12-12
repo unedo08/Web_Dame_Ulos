@@ -290,6 +290,7 @@ import {
 
 import { useDivisi } from "@/composables/useDivisi";
 import { useFocusOnOpen } from "@/composables/useFocusOnOpen";
+import { showSettingSuccessAlert } from "@/composables/useSettingSuccessAlert";
 
 const {
     search,
@@ -324,17 +325,16 @@ await fetchData();
 
 async function handleSave() {
 
+    const isEdit = Boolean(form.value.divisi_id);
+    const itemName = form.value.divisi_nama;
     const success = await saveData();
 
     if (!success) return;
 
-    Swal.fire({
-        icon: "success",
-        title: form.value.divisi_id
-            ? "Divisi berhasil diupdate"
-            : "Divisi berhasil ditambahkan",
-        timer: 1500,
-        showConfirmButton: false,
+    await showSettingSuccessAlert({
+        action: isEdit ? "edit" : "add",
+        itemName,
+        listName: "divisi",
     });
 }
 
@@ -352,8 +352,13 @@ async function confirmDelete(item) {
         reverseButtons: true,
     });
     if (result.isConfirmed) {
-        await deleteItem(item);
-        Swal.fire({ title: "Data Divisi Berhasil Dihapus", icon: "success", timer: 1500, showConfirmButton: true });
+        if (await deleteItem(item)) {
+            await showSettingSuccessAlert({
+                action: "delete",
+                itemName: item.divisi_nama,
+                listName: "divisi",
+            });
+        }
     }
 }
 </script>

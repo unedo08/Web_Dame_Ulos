@@ -111,7 +111,7 @@ const items = ref([
   {
     title: "Benang",
     path: "/pewarnaAlam",
-    icon: UserIcon
+    icon: null
   },
   {
     title: "Grafik Benang",
@@ -342,7 +342,23 @@ const filteredMenu = computed(() => {
             class="menu-link"
             @click="closeMobileSidebar"
           >
+            <svg
+              v-if="item.title === 'Benang'"
+              class="menu-icon"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M7 3.5h10v3l-2 2v7l2 2v3H7v-3l2-2v-7l-2-2v-3Z" />
+              <path d="M7 6.5h10M9 10h6l-6 3h6M7 17.5h10" />
+            </svg>
             <component
+              v-else
               :is="item.icon"
               class="menu-icon"
             />
@@ -428,7 +444,7 @@ const filteredMenu = computed(() => {
   display: flex;
   flex-direction: column;
 
-  background: #520000;
+  background: #420A14;
   color: white;
 
   overflow: hidden;
@@ -445,6 +461,7 @@ const filteredMenu = computed(() => {
 ========================================= */
 
 .sidebar-header {
+  position: relative;
   flex-shrink: 0;
 
   display: flex;
@@ -458,8 +475,10 @@ const filteredMenu = computed(() => {
 
 
 .logo-link {
+  flex: 1;
   display: flex;
   align-items: center;
+  justify-content: center;
 
   min-width: 0;
 
@@ -494,14 +513,15 @@ const filteredMenu = computed(() => {
 
 
 .menu-link {
+  position: relative;
   width: 100%;
 
   display: flex;
   align-items: center;
 
-  gap: 8px;
+  gap: 12px;
 
-  padding: 8px;
+  padding: 10px 16px;
 
   border-radius: 4px;
 
@@ -517,7 +537,8 @@ const filteredMenu = computed(() => {
 
   font-family: inherit;
 
-  font-size: inherit;
+  font-size: 15px;
+  font-weight: 500;
 
   text-align: left;
 
@@ -527,13 +548,29 @@ const filteredMenu = computed(() => {
 
 
 .menu-link:hover {
-  background: #6b2020;
+  background: #60202B;
+}
+
+.menu-link.router-link-active {
+  background: #60202B;
+  font-weight: 600;
+}
+
+.menu-link.router-link-active::before {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: #C8A96E;
+  content: "";
 }
 
 
 .menu-icon {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
 
   flex-shrink: 0;
 
@@ -565,7 +602,7 @@ const filteredMenu = computed(() => {
   display: flex;
   align-items: center;
 
-  gap: 8px;
+  gap: 12px;
 
   min-width: 0;
 }
@@ -592,13 +629,34 @@ const filteredMenu = computed(() => {
   border-radius: 4px;
   color: white;
   text-decoration: none;
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 500;
   transition:
     background-color 0.2s ease;
 }
 
 .child-link:hover {
-  background: #6b2020;
+  background: #60202B;
+}
+
+.child-link.router-link-active {
+  background: #60202B;
+  font-weight: 600;
+}
+
+.child-link.router-link-active::before {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: #C8A96E;
+  content: "";
+}
+
+.child-link {
+  position: relative;
 }
 
 .mobile-menu-button {
@@ -613,7 +671,7 @@ const filteredMenu = computed(() => {
   justify-content: center;
   border: none;
   border-radius: 10px;
-  background: #520000;
+  background: #420A14;
   color: white;
   cursor: pointer;
   box-shadow:
@@ -628,12 +686,16 @@ const filteredMenu = computed(() => {
 
 .mobile-close-button {
   display: none;
+  position: absolute;
+  top: 50%;
+  right: 16px;
   border: none;
   background: transparent;
   color: white;
   font-size: 28px;
   line-height: 1;
   cursor: pointer;
+  transform: translateY(-50%);
 }
 
 .mobile-overlay {
@@ -678,6 +740,10 @@ const filteredMenu = computed(() => {
 }
 
 @media (max-width: 767px) {
+
+  .menu-link {
+    padding: 8px 14px;
+  }
 
   .sidebar {
     width: 280px;

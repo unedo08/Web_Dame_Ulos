@@ -11,7 +11,7 @@ const loading = ref(false)
 <style scoped>
 .sidebar-logo {
     width: 100%;
-    max-width: 220px;
+    max-width: 180px;
     overflow: hidden;
 }
 

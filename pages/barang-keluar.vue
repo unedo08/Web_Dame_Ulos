@@ -31,7 +31,7 @@
 
         <!-- Table -->
         <div class="bk-table-wrapper" v-sticky-action-shadow>
-            <table class="bk-table">
+            <table class="bk-table bk-barang-keluar-table">
                 <thead>
                     <tr>
                         <th>Tanggal Keluar</th>

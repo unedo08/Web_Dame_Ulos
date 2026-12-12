@@ -32,7 +32,7 @@
             </div>
 
             <div class="bk-table-wrapper" v-sticky-action-shadow>
-                <table class="bk-table">
+                <table class="bk-table bk-masuk-table">
                     <thead>
                         <tr>
                             <th>Tanggal</th>
@@ -257,7 +257,7 @@
             </div>
 
             <div class="bk-table-wrapper" v-sticky-action-shadow>
-                <table class="bk-table">
+                <table class="bk-table bk-keluar-table">
                     <thead>
                         <tr>
                             <th>Petugas Benang</th>

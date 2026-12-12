@@ -261,6 +261,7 @@ import {
 
 import { useSumberDana } from "@/composables/useSumberDana";
 import { useFocusOnOpen } from "@/composables/useFocusOnOpen";
+import { showSettingSuccessAlert } from "@/composables/useSettingSuccessAlert";
 
 const {
     search,
@@ -295,17 +296,16 @@ await fetchData();
 
 async function handleSave() {
 
+    const isEdit = Boolean(form.value.sumber_dana_id);
+    const itemName = form.value.sumber_dana_nama;
     const success = await saveData();
 
     if (!success) return;
 
-    Swal.fire({
-        icon: "success",
-        title: form.value.sumber_dana_id
-            ? "Sumber Dana berhasil diupdate"
-            : "Sumber Dana berhasil ditambahkan",
-        timer: 1500,
-        showConfirmButton: false,
+    await showSettingSuccessAlert({
+        action: isEdit ? "edit" : "add",
+        itemName,
+        listName: "sumber dana",
     });
 }
 
@@ -323,8 +323,13 @@ async function confirmDelete(item) {
         reverseButtons: true,
     });
     if (result.isConfirmed) {
-        await deleteItem(item);
-        Swal.fire({ title: "Sumber Dana Berhasil Dihapus", icon: "success", timer: 1500, showConfirmButton: true });
+        if (await deleteItem(item)) {
+            await showSettingSuccessAlert({
+                action: "delete",
+                itemName: item.sumber_dana_nama,
+                listName: "sumber dana",
+            });
+        }
     }
 }
 </script>

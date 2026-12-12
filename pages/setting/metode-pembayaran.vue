@@ -163,6 +163,7 @@ import { onMounted, ref } from "vue";
 import { MagnifyingGlassIcon, PencilIcon, TrashIcon } from "@heroicons/vue/24/outline";
 import { usePaymentMethod } from "@/composables/usePaymentMethod";
 import { useFocusOnOpen } from "@/composables/useFocusOnOpen";
+import { showSettingSuccessAlert } from "@/composables/useSettingSuccessAlert";
 
 const {
   search,
@@ -197,13 +198,13 @@ useFocusOnOpen(isModalOpen, autoFocusField);
 async function handleSave() {
   const { default: Swal } = await import("sweetalert2");
   const isEdit = isEditMode.value;
+  const itemName = form.value.carabayar_nama;
   const success = await saveData();
   if (success) {
-    Swal.fire({
-      title: isEdit ? "Metode Pembayaran Berhasil Diupdate" : "Metode Pembayaran Berhasil Ditambahkan",
-      icon: "success",
-      timer: 1500,
-      showConfirmButton: true,
+    await showSettingSuccessAlert({
+      action: isEdit ? "edit" : "add",
+      itemName,
+      listName: "metode pembayaran",
     });
   } else {
     Swal.fire({
@@ -229,8 +230,13 @@ async function confirmDelete(item) {
     reverseButtons: true,
   });
   if (result.isConfirmed) {
-    await deleteItem(item);
-    Swal.fire({ title: "Metode Pembayaran Berhasil Dihapus", icon: "success", timer: 1500, showConfirmButton: true });
+    if (await deleteItem(item)) {
+      await showSettingSuccessAlert({
+        action: "delete",
+        itemName: item.carabayar_nama,
+        listName: "metode pembayaran",
+      });
+    }
   }
 }
 
