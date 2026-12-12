@@ -35,7 +35,7 @@
             <th>Nama Barang</th>
             <th>Jumlah Barang</th>
             <th>Tipe Barang</th>
-            <th>Aksi</th>
+            <th class="table-action-left">Aksi</th>
           </tr>
         </thead>
         <tbody>
@@ -208,6 +208,7 @@
 import { ref, computed, onMounted } from "vue";
 import axios from "axios";
 import { useRuntimeConfig } from '#imports'
+import { showSuccessAlert } from "~/composables/useSuccessAlert";
 // State
 const searchQuery = ref("");
 const barang = ref([]);
@@ -442,7 +443,7 @@ const deleteProduct = async (id, nama_barang) => {
         barang.value = barang.value.filter(
           (item) => item.jenisbarang_id !== id
         );
-        alert(`Produk "${nama_barang}" berhasil dihapus.`);
+        await showSuccessAlert({ action: "delete", itemName: nama_barang, listName: "barang" });
       }
     } catch (error) {
       console.error("Error deleting product:", error);

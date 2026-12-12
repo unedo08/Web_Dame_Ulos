@@ -29,7 +29,7 @@
 }
 
 .text-status {
-  font-size: 8px !important;
+  font-size: 10px !important;
 }
 
 .packaging-export-btn {
@@ -224,7 +224,7 @@
 
   /* STATUS */
   .text-status {
-    font-size: 9px !important;
+    font-size: 10px !important;
     white-space: nowrap;
   }
 

@@ -19,7 +19,7 @@
           <th>Status</th>
           <th>Catatan</th>
           <th>Tanggal</th>
-          <th>Aksi</th>
+          <th class="table-action-left">Aksi</th>
         </tr>
       </thead>
       <tbody>

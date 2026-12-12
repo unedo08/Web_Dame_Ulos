@@ -4,6 +4,7 @@ import { useRuntimeConfig, useNuxtApp } from "#imports";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
 import { transitionAfterSubmit } from "~/utils/submitTransition";
+import { showSuccessAlert } from "~/composables/useSuccessAlert";
 
 export function useBarangKeluar() {
     const config = useRuntimeConfig();
@@ -240,6 +241,7 @@ export function useBarangKeluar() {
         if (!validateTambah()) return;
         const startedAt = Date.now();
         isSubmitting.value = true;
+        const itemName = tambahForm.value.nama_outsource.trim();
         try {
             const payload = {
                 barang_keluar_nama_outsource: tambahForm.value.nama_outsource.trim(),
@@ -253,11 +255,7 @@ export function useBarangKeluar() {
                 isSubmitting.value = false;
                 closeTambah();
             });
-            showConfirm(
-                "success",
-                "Data berhasil ditambahkan!",
-                "Data pengeluaran baru berhasil ditambahkan ke sistem."
-            );
+            await showSuccessAlert({ action: "add", itemName, listName: "barang keluar" });
             await getData();
         } catch (e) {
             isSubmitting.value = false;
@@ -327,6 +325,7 @@ export function useBarangKeluar() {
 
         editError.value = "";
         const startedAt = Date.now();
+        const itemName = editRecord.value.barang_keluar_nama_outsource;
         isSavingEdit.value = true;
         try {
             await $api.post(
@@ -337,11 +336,11 @@ export function useBarangKeluar() {
                 isSavingEdit.value = false;
                 closeEdit();
             });
-            showConfirm(
-                "success",
-                "Pengambilan Berhasil Dikonfirmasi!",
-                "Data pengambilan barang telah berhasil disimpan"
-            );
+            await showSuccessAlert({
+                title: "Pengambilan berhasil dikonfirmasi",
+                message: "Pengambilan barang oleh {itemName} berhasil dikonfirmasi.",
+                itemName,
+            });
             await getData();
         } catch (e) {
             isSavingEdit.value = false;
@@ -370,7 +369,11 @@ export function useBarangKeluar() {
         pendingDeleteRecord.value = null;
         try {
             await $api.delete(`${url.value}/api/barang-keluar/${record.barang_keluar_id}`);
-            showConfirm("success", "Data berhasil dihapus!", "Data barang keluar berhasil dihapus dari sistem.");
+            await showSuccessAlert({
+                action: "delete",
+                itemName: record.barang_keluar_nama_outsource,
+                listName: "barang keluar",
+            });
             await getData();
         } catch (e) {
             showConfirm("error", "Data gagal dihapus!", "Gagal menghapus data. Silakan coba kembali.");

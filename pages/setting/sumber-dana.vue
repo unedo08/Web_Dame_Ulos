@@ -25,7 +25,7 @@
                         <th class="sd-th">Nama Sumber Dana</th>
                         <th class="sd-th">Terakhir Diperbaharui</th>
                         <th class="sd-th sd-th-status">Status</th>
-                        <th class="sd-th sd-th-aksi">Aksi</th>
+                        <th class="sd-th sd-th-aksi table-action-left">Aksi</th>
                     </tr>
                 </thead>
 
@@ -50,6 +50,7 @@
                         <td class="sd-td sd-td-status">
                             <span :class="[
                                 'sd-chip',
+                                'status-chip',
                                 statusChipClass(item.sumber_dana_status)
                             ]">
                                 {{ statusLabel(item.sumber_dana_status) }}
@@ -261,7 +262,7 @@ import {
 
 import { useSumberDana } from "@/composables/useSumberDana";
 import { useFocusOnOpen } from "@/composables/useFocusOnOpen";
-import { showSettingSuccessAlert } from "@/composables/useSettingSuccessAlert";
+import { showSuccessAlert } from "@/composables/useSuccessAlert";
 
 const {
     search,
@@ -302,7 +303,7 @@ async function handleSave() {
 
     if (!success) return;
 
-    await showSettingSuccessAlert({
+    await showSuccessAlert({
         action: isEdit ? "edit" : "add",
         itemName,
         listName: "sumber dana",
@@ -324,7 +325,7 @@ async function confirmDelete(item) {
     });
     if (result.isConfirmed) {
         if (await deleteItem(item)) {
-            await showSettingSuccessAlert({
+            await showSuccessAlert({
                 action: "delete",
                 itemName: item.sumber_dana_nama,
                 listName: "sumber dana",

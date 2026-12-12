@@ -9,6 +9,7 @@ import {
 import * as XLSX from "xlsx";
 import { useRuntimeConfig } from "#imports";
 import Swal from "sweetalert2";
+import { showSuccessAlert } from "~/composables/useSuccessAlert";
 
 export function useAcara() {
   const { $api } = useNuxtApp();
@@ -332,6 +333,7 @@ export function useAcara() {
     }
 
     isSubmittingEdit.value = true;
+    const itemName = editForm.value.acara_nama;
     try {
       const ids = listBarangAcara.value.map(
         (i) => i.barangentry_id
@@ -380,13 +382,8 @@ export function useAcara() {
       isSubmittingEdit.value = false;
       closeEditModal();
 
-      Swal.fire(
-        "Berhasil",
-        "Acara berhasil diupdate",
-        "success"
-      );
-
       await getListAcara();
+      await showSuccessAlert({ action: "edit", itemName, listName: "acara" });
 
     } catch (err) {
       console.error(err);
@@ -428,12 +425,9 @@ export function useAcara() {
         }
       );
 
-      Swal.fire({
-        title: "Berhasil",
-        text: `Acara "${item.acara_nama}" telah diselesaikan.`,
-        icon: "success",
-        timer: 1500,
-        showConfirmButton: false,
+      await showSuccessAlert({
+        title: "Acara berhasil diselesaikan",
+        message: `Acara "${item.acara_nama}" telah diselesaikan.`,
       });
 
       await getListAcara();
@@ -527,6 +521,7 @@ export function useAcara() {
     }
 
     isSubmitting.value = true;
+    const itemName = newProduct.value.acara_nama;
     try {
       await $api.post(
         `${url.value}/api/acara/addAcara`,
@@ -551,6 +546,7 @@ export function useAcara() {
       };
 
       await getListAcara();
+      await showSuccessAlert({ action: "add", itemName, listName: "acara" });
 
     } catch (error) {
       console.error(
@@ -589,13 +585,7 @@ export function useAcara() {
             (item) => item.acara_id !== id
           );
 
-          await Swal.fire({
-            title: "Berhasil!",
-            text: `"${acara_nama}" telah dihapus.`,
-            icon: "success",
-            timer: 1500,
-            showConfirmButton: false,
-          });
+          await showSuccessAlert({ action: "delete", itemName: acara_nama, listName: "acara" });
         }
 
       } catch (error) {

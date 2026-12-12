@@ -3,6 +3,7 @@ import Swal from "sweetalert2";
 import { useRuntimeConfig, useNuxtApp } from "#imports";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
+import { showSuccessAlert } from "~/composables/useSuccessAlert";
 
 export function useKeuangan() {
 
@@ -158,6 +159,8 @@ export function useKeuangan() {
         if (isSubmitting.value) return;
         if (!validateForm()) return;
         isSubmitting.value = true;
+        const action = form.value.pengeluaran_id ? "edit" : "add";
+        const itemName = form.value.nama_pengeluaran;
         try {
             const payload = {
                 pengeluaran_tanggal: form.value.tanggal,
@@ -188,11 +191,7 @@ export function useKeuangan() {
             }
             isSubmitting.value = false;
             closeModal();
-            Swal.fire({
-                icon: "success",
-                title: "Berhasil",
-                text: "Data berhasil disimpan",
-            });
+            await showSuccessAlert({ action, itemName, listName: "pengeluaran" });
             getData();
         } catch (error) {
             isSubmitting.value = false;
@@ -228,33 +227,10 @@ export function useKeuangan() {
                 `${url.value}/api/pengeluaran/${item.pengeluaran_id}`
             );
 
-            await Swal.fire({
-                html: `
-                    <div class="keuangan-delete-success-wrapper">
-
-                        <div class="keuangan-delete-success-icon">
-                            ✓
-                        </div>
-
-                        <div class="keuangan-delete-success-title">
-                            Data berhasil dihapus
-                        </div>
-
-                        <div class="keuangan-delete-success-subtitle">
-                            Data pengeluaran berhasil dihapus.
-                        </div>
-
-                    </div>
-                `,
-
-                confirmButtonText: "Tutup",
-
-                customClass: {
-                    popup: "keuangan-swal-popup",
-                    confirmButton: "keuangan-swal-confirm-btn",
-                },
-
-                buttonsStyling: false,
+            await showSuccessAlert({
+                action: "delete",
+                itemName: item.pengeluaran_nama,
+                listName: "pengeluaran",
             });
             getData();
         } catch (error) {
@@ -371,12 +347,9 @@ export function useKeuangan() {
                 `Report_Pengeluaran_${startDate.value}_${endDate.value}.xlsx`
             );
 
-            Swal.fire({
-                icon: "success",
+            await showSuccessAlert({
                 title: "Berhasil",
-                text: "File Excel berhasil diunduh",
-                timer: 1500,
-                showConfirmButton: false,
+                message: "File Excel berhasil diunduh.",
             });
         } catch (err) {
             console.error(err);

@@ -3,6 +3,7 @@ import Swal from "sweetalert2";
 import { useRuntimeConfig } from "#imports";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
+import { showSuccessAlert } from "~/composables/useSuccessAlert";
 
 export function usePackaging() {
   const config = useRuntimeConfig();
@@ -90,6 +91,9 @@ export function usePackaging() {
 
   // DELETE DATA
   const deleteData = async (id) => {
+    const itemName = pengirimanData.value.find(
+      (item) => item.pengirimanBarang_id === id
+    )?.pengirimanBarang_nama_penerima;
     const c = await Swal.fire({
       icon: "warning",
       title: "Hapus Data Packaging?",
@@ -108,11 +112,7 @@ export function usePackaging() {
 
     fetchData();
 
-    Swal.fire(
-      "Berhasil",
-      "Data terhapus",
-      "success"
-    );
+    await showSuccessAlert({ action: "delete", itemName, listName: "packaging" });
   };
 
   // SELESAIKAN PACKAGING
@@ -148,12 +148,9 @@ export function usePackaging() {
         fetchData();
       }, 50);
 
-      Swal.fire({
-        title: "Berhasil!",
-        text: "Semua barang telah dimasukkan ke packaging.",
-        icon: "success",
-        timer: 900,
-        showConfirmButton: false,
+      await showSuccessAlert({
+        title: "Packaging berhasil diproses",
+        message: `Semua barang untuk ${row.pengirimanBarang_nama_penerima} telah dimasukkan ke packaging.`,
       });
 
     } catch (err) {
@@ -297,11 +294,10 @@ export function usePackaging() {
 
       Swal.close();
 
-      Swal.fire(
-        "Ekspor Data Selesai",
-        "Laporan Anda siap disimpan ke perangkat.",
-        "success"
-      );
+      await showSuccessAlert({
+        title: "Ekspor data selesai",
+        message: "Laporan Anda siap disimpan ke perangkat.",
+      });
 
       fetchData();
 
@@ -413,7 +409,7 @@ export function usePackaging() {
         return "bg-green-100 text-green-700 border border-green-300";
 
       case "IN PROGRESS":
-        return "bg-yellow-100 text-yellow-700 border border-yellow-300";
+        return "bg-yellow-50 text-amber-700 border border-yellow-400";
 
       default:
         return "bg-gray-100 text-gray-600 border border-gray-300";

@@ -4,6 +4,7 @@ import { useRuntimeConfig, useNuxtApp } from "#imports";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
 import { transitionAfterSubmit } from "~/utils/submitTransition";
+import { showSuccessAlert } from "~/composables/useSuccessAlert";
 
 /**
  * Single composable powering the Benang page (/pewarnaAlam) with three tabs:
@@ -62,6 +63,8 @@ export function useBenang() {
     const sumberWarnaList = ref([]); // ["Putih", ...] — warna Textile (form Pewarna Alami)
     const warnaAlamList = ref([]);   // ["Merah", ...] — warna Pewarna Alam (form Benang Keluar)
     const stokTersedia = ref([]);    // stok masuk - keluar, per (tipe, jenis, warna)
+    const getJenisBenangName = (id) =>
+        jenisBenangList.value.find((jenis) => String(jenis.id) === String(id))?.jenisbenang_nama;
 
     const loadDropdowns = async () => {
         // Settle each request independently so one failing endpoint can't
@@ -281,7 +284,8 @@ export function useBenang() {
                 paSubmitting.value = false;
                 closePa();
             });
-            showConfirm("success", "Data berhasil ditambahkan!", "Data pewarna alami berhasil ditambahkan ke sistem.");
+            const itemName = getJenisBenangName(paForm.value.jenis_id) || paForm.value.warna.trim();
+            await showSuccessAlert({ action: "add", itemName, listName: "benang masuk" });
             await Promise.all([getMasuk(), loadDropdowns()]);
         } catch (e) {
             paSubmitting.value = false;
@@ -329,7 +333,8 @@ export function useBenang() {
                 txSubmitting.value = false;
                 closeTx();
             });
-            showConfirm("success", "Data berhasil ditambahkan!", "Data textile berhasil ditambahkan ke sistem.");
+            const itemName = getJenisBenangName(txForm.value.jenis_id) || txForm.value.warna.trim();
+            await showSuccessAlert({ action: "add", itemName, listName: "benang masuk" });
             await Promise.all([getMasuk(), loadDropdowns()]);
         } catch (e) {
             txSubmitting.value = false;
@@ -371,6 +376,7 @@ export function useBenang() {
 
         const startedAt = Date.now();
         masukEditSubmitting.value = true;
+        const itemName = getJenisBenangName(masukEditForm.value.jenis_id) || masukEditForm.value.warna.trim();
         try {
             await $api.put(`${url.value}/api/benang-masuk/${masukEditForm.value.id}`, {
                 benang_masuk_warna: masukEditForm.value.warna.trim(),
@@ -382,7 +388,7 @@ export function useBenang() {
                 masukEditSubmitting.value = false;
                 closeMasukEdit();
             });
-            showConfirm("success", "Data berhasil diubah!", "Data benang masuk berhasil diperbarui.");
+            await showSuccessAlert({ action: "edit", itemName, listName: "benang masuk" });
             await Promise.all([getMasuk(), loadDropdowns()]);
         } catch (err) {
             masukEditSubmitting.value = false;
@@ -411,7 +417,7 @@ export function useBenang() {
         pendingMasukDelete.value = null;
         try {
             await $api.delete(`${url.value}/api/benang-masuk/${row.benang_masuk_id}`);
-            showConfirm("success", "Data berhasil dihapus!", "Data benang masuk berhasil dihapus.");
+            await showSuccessAlert({ action: "delete", itemName: row.jenis_nama || row.benang_masuk_warna, listName: "benang masuk" });
             await Promise.all([getMasuk(), loadDropdowns()]);
         } catch (e) {
             showConfirm("error", "Data Gagal Dihapus!", "Data benang gagal dihapus dari sistem. Silakan coba kembali.", "Coba lagi", () => confirmMasukDeleteRetry(row));
@@ -420,7 +426,7 @@ export function useBenang() {
     const confirmMasukDeleteRetry = async (row) => {
         try {
             await $api.delete(`${url.value}/api/benang-masuk/${row.benang_masuk_id}`);
-            showConfirm("success", "Data berhasil dihapus!", "Data benang masuk berhasil dihapus.");
+            await showSuccessAlert({ action: "delete", itemName: row.jenis_nama || row.benang_masuk_warna, listName: "benang masuk" });
             await getMasuk();
         } catch (e) {
             showConfirm("error", "Data Gagal Dihapus!", "Data benang gagal dihapus dari sistem. Silakan coba kembali.", "Coba lagi", () => confirmMasukDeleteRetry(row));
@@ -730,6 +736,7 @@ export function useBenang() {
         if (!validateKeluar()) return;
         const startedAt = Date.now();
         keluarSubmitting.value = true;
+        const itemName = keluarForm.value.nama_penenun.trim();
         // snapshot raw form values so "Coba Lagi" can re-open with the same data
         payloadSnapshot = {
             nama_penenun: keluarForm.value.nama_penenun.trim(),
@@ -752,7 +759,7 @@ export function useBenang() {
                 keluarSubmitting.value = false;
                 closeKeluarTambah();
             });
-            showConfirm("success", "Data berhasil ditambahkan!", "Data benang keluar berhasil ditambahkan ke sistem.");
+            await showSuccessAlert({ action: "add", itemName, listName: "benang keluar" });
             await Promise.all([getKeluar(), loadStokTersedia()]);
         } catch (e) {
             keluarSubmitting.value = false;
@@ -843,6 +850,7 @@ export function useBenang() {
         if (Object.keys(e).length) return;
 
         const startedAt = Date.now();
+        const itemName = selesaiRecord.value?.nama_penenun;
         selesaiSubmitting.value = true;
         try {
             const fd = new FormData();
@@ -857,7 +865,10 @@ export function useBenang() {
                 selesaiSubmitting.value = false;
                 closeSelesai();
             });
-            showConfirm("success", "Data berhasil diselesaikan!", "Data benang keluar berhasil diselesaikan.");
+            await showSuccessAlert({
+                title: "Data berhasil diselesaikan",
+                message: `Data benang keluar untuk ${itemName} berhasil diselesaikan.`,
+            });
             await getKeluar();
         } catch (err) {
             selesaiSubmitting.value = false;
@@ -895,7 +906,11 @@ export function useBenang() {
     const doKeluarDelete = async (row) => {
         try {
             await $api.delete(`${url.value}/api/benang-keluar/${row.benang_keluar_id}`);
-            showConfirm("success", "Data berhasil dihapus!", "Data benang keluar berhasil dihapus.");
+            await showSuccessAlert({
+                action: "delete",
+                itemName: row.nama_penenun,
+                listName: "benang keluar",
+            });
             await Promise.all([getKeluar(), loadStokTersedia()]);
         } catch (e) {
             showConfirm("error", "Data Gagal Dihapus!", "Data benang gagal dihapus dari sistem. Silakan coba kembali.", "Coba lagi", () => doKeluarDelete(row));

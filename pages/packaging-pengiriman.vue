@@ -21,7 +21,7 @@
           <th class="px-4 py-2 text-left">Nama Akun</th>
           <th class="px-4 py-2 text-left">Alamat</th>
           <th class="px-4 py-2 text-left">Status</th>
-          <th class="px-4 py-2 text-left">Aksi</th>
+          <th class="px-4 py-2 text-left table-action-left">Aksi</th>
         </tr>
       </thead>
       <tbody>
@@ -103,6 +103,7 @@
 import { ref, onMounted, computed, watch } from "vue";
 import { useRuntimeConfig } from "#imports";
 import Swal from "sweetalert2";
+import { showSuccessAlert } from "~/composables/useSuccessAlert";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
 
@@ -196,6 +197,9 @@ const formatDate = (date) => {
 
 // 🔹 Update Status “Selesai”
 const selesaiPackaging = async (id) => {
+  const itemName = listpengirimanData.value.find(
+    (item) => item.pengirimanBarang_id === id
+  )?.pengirimanBarang_nama_penerima;
   const result = await Swal.fire({
     title: "Konfirmasi Selesai",
     text: `Anda yakin ingin selesaikan data ini?`,
@@ -216,10 +220,10 @@ const selesaiPackaging = async (id) => {
 
       if (response.status === 200) {
         await fetchDataPengiriman();
-        Swal.fire({
-          title: "Berhasil",
-          text: "Data berhasil diselesaikan",
-          icon: "success",
+        await showSuccessAlert({
+          title: "Pengiriman berhasil diselesaikan",
+          message: "Pengiriman untuk {itemName} telah selesai.",
+          itemName,
         });
       }
     } catch (error) {
@@ -404,12 +408,9 @@ const exportToExcel = async () => {
 
     saveAs(blob, fileName);
     Swal.close();
-    Swal.fire({
-      title: "Ekspor Data Selesai",
-      text: "Laporan Anda siap disimpan ke perangkat.",
-      icon: "success",
-      timer: 1500,
-      showConfirmButton: false,
+    await showSuccessAlert({
+      title: "Ekspor data selesai",
+      message: "Laporan Anda siap disimpan ke perangkat.",
     });
   } catch (err) {
     console.error("Export Excel error:", err);

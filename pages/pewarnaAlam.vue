@@ -41,7 +41,7 @@
                             <th>Warna</th>
                             <th>Jumlah Benang</th>
                             <th>Author</th>
-                            <th v-if="isSuperAdmin">Aksi</th>
+                            <th v-if="isSuperAdmin" class="table-action-left">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -270,7 +270,7 @@
                             <th>Jumlah</th>
                             <th>Author</th>
                             <th>Status</th>
-                            <th>Action</th>
+                            <th class="table-action-left">Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -297,8 +297,9 @@
                             <td>{{ row.jumlah }}</td>
                             <td>{{ row.author || "-" }}</td>
                             <td>
-                                <span :class="row.status === 'DONE' ? 'bn-badge-done' : 'bn-badge-proses'">
-                                    {{ row.status === 'DONE' ? 'Done' : 'Proses' }}
+                                <span class="status-chip"
+                                    :class="row.status === 'DONE' ? 'bn-badge-done' : 'bn-badge-proses'">
+                                    {{ formatStatusLabel(row.status === 'DONE' ? 'Done' : 'Proses') }}
                                 </span>
                             </td>
                             <td>
@@ -759,6 +760,7 @@
 import { ref } from "vue";
 import "@/assets/css/barang-keluar.css";
 import "@/assets/css/benang.css";
+import { formatStatusLabel } from "~/utils/formatStatusLabel";
 import { useFocusOnOpen } from "@/composables/useFocusOnOpen";
 import {
     MagnifyingGlassIcon, PencilIcon, EyeIcon, TrashIcon,

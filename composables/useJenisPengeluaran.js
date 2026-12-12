@@ -1,6 +1,7 @@
 import { ref, computed, watch } from "vue";
 import Swal from "sweetalert2";
 import { useNuxtApp, useRuntimeConfig } from "#imports";
+import { formatStatusLabel } from "~/utils/formatStatusLabel";
 
 export function useJenisPengeluaran() {
 
@@ -246,7 +247,7 @@ export function useJenisPengeluaran() {
     }
 
     function statusLabel(status) {
-        return status == 1 ? "Aktif" : "Tidak Aktif";
+        return formatStatusLabel(status == 1 ? "Aktif" : "Tidak Aktif");
     }
 
     function getDisplayDate(item) {

@@ -88,7 +88,7 @@
                 </span>
               </div>
             </th>
-            <th>Aksi</th>
+            <th class="table-action-left">Aksi</th>
           </tr>
         </thead>
 
@@ -119,13 +119,16 @@
               <div class="cl-actions">
                 <NuxtLink
                   :to="`/customer/detail?id=${cust.customer_id}`"
-                  class="cl-btn cl-btn-view"
+                  class="table-action-icon-btn"
+                  title="Lihat"
+                  aria-label="Lihat detail customer"
                   @click="saveCustomerId(cust.customer_id)"
                 >
-                  View
+                  <EyeIcon class="table-action-icon table-action-icon-view" />
                 </NuxtLink>
-                <button class="cl-btn cl-btn-delete" @click="deleteCustomer(cust.customer_id, cust.customer_nama)">
-                  Delete
+                <button type="button" class="table-action-icon-btn" title="Hapus" aria-label="Hapus customer"
+                  @click="deleteCustomer(cust.customer_id, cust.customer_nama)">
+                  <TrashIcon class="table-action-icon table-action-icon-delete" />
                 </button>
               </div>
             </td>
@@ -175,6 +178,8 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import Swal from 'sweetalert2'
+import { showSuccessAlert } from '~/composables/useSuccessAlert'
+import { EyeIcon, TrashIcon } from '@heroicons/vue/24/outline'
 
 const { $api } = useNuxtApp()
 const config = useRuntimeConfig()
@@ -303,7 +308,7 @@ async function deleteCustomer(id, nama) {
   try {
     await $api.delete(`${url}/api/customer/deleteCustomer/${id}`)
     customer.value = customer.value.filter(c => c.customer_id !== id)
-    Swal.fire('Berhasil!', 'Customer berhasil dihapus.', 'success')
+    await showSuccessAlert({ action: 'delete', itemName: nama, listName: 'customer' })
   } catch {
     Swal.fire('Gagal!', 'Tidak dapat menghapus data.', 'error')
   }

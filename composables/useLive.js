@@ -2,6 +2,7 @@ import { reactive, ref, onMounted, computed, watch, nextTick } from "vue";
 import { useRuntimeConfig } from "#imports";
 import Swal from "sweetalert2";
 import { transitionAfterSubmit } from "~/utils/submitTransition";
+import { showSuccessAlert } from "~/composables/useSuccessAlert";
 
 export function useLive() {
   const config = useRuntimeConfig();
@@ -489,6 +490,7 @@ export function useLive() {
   const submitLiveOrder = async () => {
     if (isSubmitting.value) return;
     const startedAt = Date.now();
+    const itemName = form.value.namaAkun;
     isSubmitting.value = true;
 
     try {
@@ -509,11 +511,7 @@ export function useLive() {
         fetchDataPengiriman();
       });
 
-      Swal.fire(
-        "Berhasil",
-        "Order berhasil ditambahkan",
-        "success"
-      );
+      await showSuccessAlert({ action: "add", itemName, listName: "transaksi" });
     } catch (e) {
       isSubmitting.value = false;
       Swal.fire(
@@ -563,6 +561,7 @@ export function useLive() {
   const submitLiveEditOrder = async () => {
     if (isSubmittingEdit.value) return;
     const startedAt = Date.now();
+    const itemName = form.value.namaAkun;
     isSubmittingEdit.value = true;
 
     try {
@@ -581,11 +580,7 @@ export function useLive() {
         fetchDataPengiriman();
       });
 
-      Swal.fire(
-        "Berhasil",
-        "Order berhasil diupdate",
-        "success"
-      );
+      await showSuccessAlert({ action: "edit", itemName, listName: "transaksi" });
     } catch (e) {
       isSubmittingEdit.value = false;
       Swal.fire(

@@ -25,7 +25,7 @@
                         <th class="jp-th">Nama Pengeluaran</th>
                         <th class="jp-th">Terakhir Diperbaharui</th>
                         <th class="jp-th jp-th-status">Status</th>
-                        <th class="jp-th jp-th-aksi">Aksi</th>
+                        <th class="jp-th jp-th-aksi table-action-left">Aksi</th>
                     </tr>
                 </thead>
                 <tbody v-if="paginatedData.length > 0">
@@ -46,6 +46,7 @@
                         <td class="jp-td jp-td-status">
                             <span :class="[
                                 'jp-chip',
+                                'status-chip',
                                 statusChipClass(item.jenis_pengeluaran_status)
                             ]">
                                 {{
@@ -249,7 +250,7 @@ import {
 
 import { useJenisPengeluaran } from "@/composables/useJenisPengeluaran";
 import { useFocusOnOpen } from "@/composables/useFocusOnOpen";
-import { showSettingSuccessAlert } from "@/composables/useSettingSuccessAlert";
+import { showSuccessAlert } from "@/composables/useSuccessAlert";
 
 const {
     search,
@@ -290,7 +291,7 @@ async function handleSave() {
 
     if (!success) return;
 
-    await showSettingSuccessAlert({
+    await showSuccessAlert({
         action: isEdit ? "edit" : "add",
         itemName,
         listName: "jenis pengeluaran",
@@ -312,7 +313,7 @@ async function confirmDelete(item) {
   });
   if (result.isConfirmed) {
     if (await deleteItem(item)) {
-      await showSettingSuccessAlert({
+      await showSuccessAlert({
         action: "delete",
         itemName: item.jenis_pengeluaran_nama,
         listName: "jenis pengeluaran",

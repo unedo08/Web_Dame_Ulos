@@ -22,7 +22,7 @@
               <th class="px-4 py-2 text-left">Kode Barang</th>
               <th class="px-4 py-2 text-left">Nama Barang</th>
               <th class="px-4 py-2 text-left">Jumlah Barang</th>
-              <th class="px-4 py-2 text-left sticky-action">Aksi</th>
+              <th class="px-4 py-2 text-left sticky-action table-action-left">Aksi</th>
             </tr>
           </thead>
 
@@ -56,7 +56,7 @@
 
                   <button
                     class="px-2 py-1 bg-red-500 text-white hover:bg-red-600 rounded-md text-xs"
-                      @click="deleteProduct(barang.jenisbarang_id, barang.jenisbarang_kode)"
+                      @click="deleteProduct(barang.jenisbarang_id, barang.jenisbarang_nama)"
                     >
                       Delete
                   </button>
@@ -184,6 +184,7 @@
 import { ref, computed, onMounted, watch, nextTick } from "vue";
 import Swal from "sweetalert2";
 import { transitionAfterSubmit } from "~/utils/submitTransition";
+import { showSuccessAlert } from "~/composables/useSuccessAlert";
 import { useRuntimeConfig } from "#imports";
 const { $api } = useNuxtApp();
 const kodebarang = ref(null);
@@ -312,6 +313,7 @@ const submitProduct = async () => {
 
   const startedAt = Date.now();
   isSubmitting.value = true;
+  const itemName = newProduct.value.jenisbarang_nama;
   try {
     const response = await $api.post(`${url.value}/api/jenisbarang`, {
       jenisbarang_kode: newProduct.value.jenisbarang_kode,
@@ -325,7 +327,7 @@ const submitProduct = async () => {
         closeModal();
         fetchData();
       });
-      await Swal.fire("Berhasil!", "Produk berhasil ditambahkan.", "success");
+      await showSuccessAlert({ action: "add", itemName, listName: "barang" });
     }
   } catch (error) {
     console.error("Error adding product:", error);
@@ -340,10 +342,10 @@ watch(newProduct, () => {
   errors.value = {};
 }, { deep: true });
 
-const deleteProduct = async (id, kode_barang) => {
+const deleteProduct = async (id, itemName) => {
   const result = await Swal.fire({
     title: "Konfirmasi Hapus",
-    text: `Anda yakin ingin menghapus "${kode_barang}"?`,
+    text: `Anda yakin ingin menghapus "${itemName}"?`,
     icon: "warning",
     showCancelButton: true,
     confirmButtonText: "Ya, Hapus!",
@@ -355,7 +357,7 @@ const deleteProduct = async (id, kode_barang) => {
     try {
       await $api.delete(`${url.value}/api/jenisbarang/${id}`);
       barang.value = barang.value.filter((item) => item.jenisbarang_id !== id);
-      Swal.fire("Berhasil!", `"${kode_barang}" telah dihapus.`, "success");
+      await showSuccessAlert({ action: "delete", itemName, listName: "barang" });
 
     } catch (error) {
       Swal.fire("Gagal", "Terjadi kesalahan saat menghapus data.", "error");

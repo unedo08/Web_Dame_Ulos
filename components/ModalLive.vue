@@ -159,6 +159,7 @@ import { reactive, ref, computed, onMounted } from "vue";
 import { useRuntimeConfig } from "#imports";
 import Swal from "sweetalert2";
 import { transitionAfterSubmit } from "~/utils/submitTransition";
+import { showSuccessAlert } from "~/composables/useSuccessAlert";
 
 const { $api } = useNuxtApp();
 
@@ -244,6 +245,7 @@ async function submitForm() {
   }
 
   const startedAt = Date.now();
+  const itemName = form.namaAkun;
   isSubmitting.value = true;
 
   try {
@@ -292,7 +294,7 @@ async function submitForm() {
       emit("success");
       emit("close");
     });
-    Swal.fire("Sukses!", "Transaksi Online berhasil", "success");
+    await showSuccessAlert({ action: "add", itemName, listName: "transaksi" });
   } catch (err) {
     console.error(err);
     isSubmitting.value = false;

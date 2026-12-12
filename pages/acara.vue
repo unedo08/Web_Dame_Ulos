@@ -24,7 +24,7 @@
               <th class="px-4 py-2 text-left">Harga Price Tag</th>
               <th class="px-4 py-2 text-left">Keterangan</th>
               <th class="px-4 py-2 text-left">Status</th>
-              <th class="px-4 py-2 text-left sticky-action">Aksi</th>
+              <th class="px-4 py-2 text-left sticky-action table-action-left">Aksi</th>
             </tr>
           </thead>
           <tbody>
@@ -54,9 +54,16 @@
                 {{ formatRupiah(acara.acara_hargapricetagbarang) }}
               </td>
               <td class="px-4 py-2">{{ acara.acara_keterangan }}</td>
-              <td class="px-4 py-2">{{ acara.acara_status }}</td>
+              <td class="px-4 py-2">
+                <span
+                  class="status-chip"
+                  :class="acaraStatusChipClass(acara.acara_status)"
+                >
+                  {{ formatStatusLabel(acara.acara_status) }}
+                </span>
+              </td>
               <td class="space-x-2 px-4 py-2 sticky-action">
-                <template v-if="acara.acara_status !== 'Selesai'">
+                <template v-if="!isAcaraDone(acara.acara_status)">
                   <button class="text-blue-500 hover:text-blue-700" @click="editItem(acara)" title="Edit">
                     <PlusIcon class="w-5 h-5" />
                   </button>
@@ -242,7 +249,7 @@
                 <th>Modal</th>
                 <th>Harga Net</th>
                 <th>Price Tag</th>
-                <th>Aksi</th>
+                <th class="table-action-left">Aksi</th>
               </tr>
             </thead>
             <tbody>
@@ -291,6 +298,23 @@ import {
 
 import { useAcara } from "~/composables/useAcara";
 import { useFocusOnOpen } from "@/composables/useFocusOnOpen";
+import { formatStatusLabel } from "~/utils/formatStatusLabel";
+
+const isAcaraDone = (status) => ["selesai", "done"].includes(String(status ?? "").trim().toLocaleLowerCase("id-ID"));
+const acaraStatusChipClass = (status) => {
+  const normalized = String(status ?? "").trim().toLocaleLowerCase("id-ID");
+
+  if (normalized === "selesai" || normalized === "done") {
+    return "border-green-300 bg-green-100 text-green-700";
+  }
+  if (normalized === "ready") {
+    return "border-blue-300 bg-blue-100 text-blue-700";
+  }
+  if (normalized === "belum selesai") {
+    return "border-yellow-400 bg-yellow-50 text-amber-700";
+  }
+  return "border-gray-300 bg-gray-100 text-gray-600";
+};
 
 const {
   searchQuery,

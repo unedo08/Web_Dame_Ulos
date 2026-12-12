@@ -47,7 +47,7 @@
                             Status
                         </th>
 
-                        <th class="dv-th dv-th-aksi">
+                        <th class="dv-th dv-th-aksi table-action-left">
                             Aksi
                         </th>
 
@@ -79,6 +79,7 @@
 
                             <span :class="[
                                 'dv-chip',
+                                'status-chip',
                                 statusChipClass(item.divisi_status)
                             ]">
                                 {{ statusLabel(item.divisi_status) }}
@@ -290,7 +291,7 @@ import {
 
 import { useDivisi } from "@/composables/useDivisi";
 import { useFocusOnOpen } from "@/composables/useFocusOnOpen";
-import { showSettingSuccessAlert } from "@/composables/useSettingSuccessAlert";
+import { showSuccessAlert } from "@/composables/useSuccessAlert";
 
 const {
     search,
@@ -331,7 +332,7 @@ async function handleSave() {
 
     if (!success) return;
 
-    await showSettingSuccessAlert({
+    await showSuccessAlert({
         action: isEdit ? "edit" : "add",
         itemName,
         listName: "divisi",
@@ -353,7 +354,7 @@ async function confirmDelete(item) {
     });
     if (result.isConfirmed) {
         if (await deleteItem(item)) {
-            await showSettingSuccessAlert({
+            await showSuccessAlert({
                 action: "delete",
                 itemName: item.divisi_nama,
                 listName: "divisi",

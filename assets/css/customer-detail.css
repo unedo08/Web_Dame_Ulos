@@ -269,13 +269,15 @@
 }
 
 .cd-badge-open {
-  background: #FEF3C7;
-  color: #D97706;
+  background: #fffbeb;
+  color: #a16207;
+  border-color: #facc15;
 }
 
 .cd-badge-closed {
-  background: #D1FAE5;
-  color: #059669;
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #86efac;
 }
 
 /* ---------- Pagination ---------- */

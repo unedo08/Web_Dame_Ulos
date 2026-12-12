@@ -19,7 +19,7 @@
           <th class="px-4 py-2 text-left">Status</th>
           <th class="px-4 py-2 text-left">Catatan</th>
           <th class="px-4 py-2 text-left">Tanggal</th>
-          <th class="px-4 py-2 text-left">Aksi</th>
+          <th class="px-4 py-2 text-left table-action-left">Aksi</th>
         </tr>
       </thead>
       <tbody>
@@ -136,6 +136,7 @@
 import { ref, onMounted, computed } from "vue";
 import { useRuntimeConfig } from "#imports";
 import Swal from "sweetalert2";
+import { showSuccessAlert } from "~/composables/useSuccessAlert";
 import ViewDetailModal from '../components/ModalViewDetail.vue'
 import ModalEditPackaging from "../components/ModalEditPackaging.vue";
 import ModalPackagingPreview from "../components/ModalPackagingPreview.vue";
@@ -184,21 +185,20 @@ function openPreview(data) {
   showPreview.value = true;
 }
 
-const handleSave = () => {
-  Swal.fire({
-    title: "Berhasil",
-    text: "Data tersimpan!",
-    icon: "success",
-  }).then(() => {
-    previewData.value = {
-      nama: selectedPengiriman.value.pengirimanBarang_nama_penerima,
-      telp: selectedPengiriman.value.pengirimanBarang_no_telepon,
-      alamat: selectedPengiriman.value.pengirimanBarang_alamat_pengiriman_barang,
-    };
-
-    isModalOpen.value = false;
-    showPreview.value = true;
+const handleSave = async () => {
+  await showSuccessAlert({
+    action: "edit",
+    itemName: selectedPengiriman.value.pengirimanBarang_nama_penerima,
+    listName: "packaging",
   });
+  previewData.value = {
+    nama: selectedPengiriman.value.pengirimanBarang_nama_penerima,
+    telp: selectedPengiriman.value.pengirimanBarang_no_telepon,
+    alamat: selectedPengiriman.value.pengirimanBarang_alamat_pengiriman_barang,
+  };
+
+  isModalOpen.value = false;
+  showPreview.value = true;
 };
 
 const listpengirimanData = computed(() => {
@@ -326,16 +326,14 @@ const deletepengirimanData = async (id) => {
       const response = await $api.delete(`${url.value}/api/pengiriman-barang/${id}`);
 
       if (response.status === 200) {
+        const itemName = pengirimanData.value.find(
+          (item) => item.pengirimanBarang_id === id
+        )?.pengirimanBarang_nama_penerima;
         pengirimanData.value = pengirimanData.value.filter(
           (item) => item.pengirimanBarang_id !== id
         );
 
-        Swal.fire({
-          title: "Berhasil",
-          text: "Data berhasil di delete",
-          icon: "info",
-          confirmButtonText: "OK",
-        });
+        await showSuccessAlert({ action: "delete", itemName, listName: "packaging" });
       }
     } catch (error) {
       console.error("Error deleting product:", error);
