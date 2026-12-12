@@ -1,5 +1,6 @@
 import { ref, computed, onMounted } from "vue";
 import Swal from "sweetalert2";
+import { showSuccessAlert } from "~/composables/useSuccessAlert";
 
 export function useStaff() {
     const { $api } = useNuxtApp();
@@ -100,6 +101,7 @@ export function useStaff() {
     const submitUpdateUser = async () => {
         if (isSubmittingEdit.value) return;
         isSubmittingEdit.value = true;
+        const itemName = editForm.value.name;
         try {
             await $api.put(
                 `${url.value}/api/user/${editForm.value.id}`,
@@ -113,11 +115,7 @@ export function useStaff() {
             isSubmittingEdit.value = false;
             isEditModal.value = false;
 
-            Swal.fire(
-                "Berhasil",
-                "User berhasil diperbarui",
-                "success"
-            );
+            await showSuccessAlert({ action: "edit", itemName, listName: "staff" });
 
             fetchUsers();
 
@@ -272,11 +270,10 @@ export function useStaff() {
                 }
             );
 
-            Swal.fire(
-                "Berhasil",
-                "Password berhasil diperbarui",
-                "success"
-            );
+            await showSuccessAlert({
+                title: "Password berhasil diperbarui",
+                message: "Kata sandi berhasil diperbarui.",
+            });
 
             closePasswordModal();
 
@@ -382,11 +379,7 @@ export function useStaff() {
             isSubmittingAdd.value = false;
             closeAddModal();
 
-            Swal.fire(
-                "Berhasil",
-                "Staff berhasil ditambahkan",
-                "success"
-            );
+            await showSuccessAlert({ action: "add", itemName: name, listName: "staff" });
 
             fetchUsers();
 
@@ -443,11 +436,7 @@ export function useStaff() {
                 (u) => u.id !== id
             );
 
-            Swal.fire(
-                "Berhasil",
-                "Staff berhasil dihapus",
-                "success"
-            );
+            await showSuccessAlert({ action: "delete", itemName: name, listName: "staff" });
 
         } catch (err) {
             Swal.fire(

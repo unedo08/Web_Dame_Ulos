@@ -46,7 +46,7 @@
               <th class="px-4 py-2 text-left">Nama Platform</th>
               <th class="px-4 py-2 text-left">Harga Terjual</th>
               <th class="px-4 py-2 text-left">Total Harga Terjual (Akun)</th>
-              <th class="px-4 py-2 text-left sticky-action">Aksi</th>
+              <th class="px-4 py-2 text-left sticky-action table-action-left">Aksi</th>
             </tr>
           </thead>
 
@@ -98,16 +98,14 @@
 
                 <td class="px-4 py-2 sticky-action">
                   <div class="flex space-x-2">
-                    <button
-                      class="flex items-center gap-1 px-2 py-1 bg-green-500 text-white hover:bg-green-600 rounded-[10px] text-s"
+                    <button type="button" class="table-action-icon-btn" title="Edit" aria-label="Edit order live"
                       @click="editOrderLive(pengiriman.live_order_id)">
-                      Edit
+                      <PencilIcon class="table-action-icon table-action-icon-edit" />
                     </button>
 
-                    <button
-                      class="flex items-center gap-1 px-2 py-1 bg-red-500 text-white hover:bg-red-600 rounded-[10px] text-s"
+                    <button type="button" class="table-action-icon-btn" title="Hapus" aria-label="Hapus order live"
                       @click="deleteOrder(pengiriman.live_order_id)">
-                      Delete
+                      <TrashIcon class="table-action-icon table-action-icon-delete" />
                     </button>
                   </div>
                 </td>
@@ -181,7 +179,7 @@
               <th>No</th>
               <th>Nama Akun</th>
               <th>Jumlah</th>
-              <th class="sticky-action">Aksi</th>
+              <th class="sticky-action table-action-left">Aksi</th>
             </tr>
           </thead>
 
@@ -204,9 +202,9 @@
               <td>{{ pengiriman.jumlah }}</td>
 
               <td class="sticky-action">
-                <button class="bg-green-500 hover:bg-green-800 text-white px-3 py-1 rounded-md"
+                <button type="button" class="table-action-icon-btn" title="Edit" aria-label="Edit transaksi live"
                   @click="openModalEditTransaksi(pengiriman.live_order_nama_akun)">
-                  Edit
+                  <PencilIcon class="table-action-icon table-action-icon-edit" />
                 </button>
               </td>
             </tr>
@@ -467,6 +465,7 @@
 
 <script setup>
 import ModalLiveTransaksi from "../components/ModalLiveTransaksi.vue";
+import { PencilIcon, TrashIcon } from "@heroicons/vue/24/outline";
 import { useLive } from "~/composables/useLive";
 
 const {

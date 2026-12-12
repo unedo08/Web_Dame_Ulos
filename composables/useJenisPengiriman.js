@@ -1,5 +1,6 @@
 import { ref, computed, watch } from "vue";
 import { useNuxtApp, useRuntimeConfig } from "#imports";
+import { formatStatusLabel } from "~/utils/formatStatusLabel";
 
 export function useJenisPengiriman() {
   const { $api } = useNuxtApp();
@@ -142,7 +143,7 @@ export function useJenisPengiriman() {
   }
 
   function statusLabel(status) {
-    return status == 1 ? "Aktif" : "Tidak Aktif";
+    return formatStatusLabel(status == 1 ? "Aktif" : "Tidak Aktif");
   }
 
   function getDisplayDate(item) {

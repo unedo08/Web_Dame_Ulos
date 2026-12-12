@@ -175,6 +175,7 @@ import { reactive, ref, onMounted } from "vue";
 import { useRuntimeConfig } from "#imports";
 import Swal from "sweetalert2";
 import { transitionAfterSubmit } from "~/utils/submitTransition";
+import { showSuccessAlert } from "~/composables/useSuccessAlert";
 
 const kodeBarangInput = ref(null);
 const url = ref("");
@@ -295,6 +296,7 @@ async function submitForm() {
 
   const startedAt = Date.now();
   isSubmitting.value = true;
+  const itemName = form.namaAkun;
 
   // const payloadTransaksi = {
   //   transaksi_nama_customer: form.namaAkun,
@@ -351,14 +353,7 @@ async function submitForm() {
     await transitionAfterSubmit(startedAt, () => {
       isSubmitting.value = false;
     }, { pauseMs: 120 });
-    Swal.fire({
-      title: "Sukses!",
-      text: "Berhasil Melakukan Pre-Order",
-      icon: "success",
-      confirmButtonText: "OK",
-      timer: 3000,
-      timerProgressBar: true,
-    });
+    await showSuccessAlert({ action: "add", itemName, listName: "pre-order" });
 
     // const pengirimanPayload = {
     //   pengirimanBarang_transaksi_id: transaksi_id,

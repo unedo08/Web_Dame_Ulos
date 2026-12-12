@@ -26,7 +26,7 @@
                         <th class="staff-th">Nama</th>
                         <th class="staff-th">Email</th>
                         <th class="staff-th">Role</th>
-                        <th class="staff-th staff-th-aksi">Aksi</th>
+                        <th class="staff-th staff-th-aksi table-action-left">Aksi</th>
                     </tr>
                 </thead>
 
@@ -50,13 +50,14 @@
 
                         <td class="staff-td staff-td-aksi">
                             <div class="staff-action-buttons">
-                                <button class="staff-btn-icon staff-btn-edit" title="Edit" @click="openEditModal(user)">
-                                    Edit
+                                <button type="button" class="table-action-icon-btn" title="Edit" aria-label="Edit staff"
+                                    @click="openEditModal(user)">
+                                    <PencilIcon class="table-action-icon table-action-icon-edit" />
                                 </button>
 
-                                <button class="staff-btn-icon staff-btn-delete" title="Hapus"
+                                <button type="button" class="table-action-icon-btn" title="Hapus" aria-label="Hapus staff"
                                     @click="deleteUser(user.id, user.name)">
-                                    Hapus
+                                    <TrashIcon class="table-action-icon table-action-icon-delete" />
                                 </button>
                             </div>
                         </td>
@@ -266,6 +267,7 @@
 </template>
 
 <script setup>
+import { PencilIcon, TrashIcon } from "@heroicons/vue/24/outline";
 import { useStaff } from "~/composables/useStaff";
 
 const {

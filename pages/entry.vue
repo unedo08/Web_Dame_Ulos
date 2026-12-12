@@ -59,7 +59,7 @@
               <th class="px-4 py-2 text-left">Jumlah</th>
               <th class="px-4 py-2 text-left">Ukuran Mandar</th>
               <th class="px-4 py-2 text-left">Ukuran Ulos</th>
-              <th class="px-4 py-2 text-left sticky-action">Aksi</th>
+              <th class="px-4 py-2 text-left sticky-action table-action-left">Aksi</th>
             </tr>
           </thead>
           <tbody>
@@ -104,9 +104,9 @@
               <td class="px-4 py-2">{{ barang.barangentry_ukuran_ulos }}</td>
               <td class="px-4 py-2 sticky-action">
                 <div class="flex space-x-3">
-                  <button class="bg-red-500 text-white text-xs rounded-md hover:bg-red-600 px-2 py-1 h-[25px] w-[60px]"
+                  <button type="button" class="table-action-icon-btn" title="Hapus" aria-label="Hapus barang"
                     @click="deleteBarang(barang.barangentry_id)">
-                    Delete
+                    <TrashIcon class="table-action-icon table-action-icon-delete" />
                   </button>
                 </div>
               </td>
@@ -209,7 +209,7 @@
               <th class="px-4 py-2 text-left">Acara</th>
               <th class="px-4 py-2 text-left">Ukuran Mandar</th>
               <th class="px-4 py-2 text-left">Ukuran Ulos</th>
-              <th class="px-4 py-2 text-left sticky-action">Aksi</th>
+              <th class="px-4 py-2 text-left sticky-action table-action-left">Aksi</th>
             </tr>
           </thead>
           <tbody>
@@ -390,7 +390,7 @@
               <th class="px-4 py-2 text-left">Jumlah</th>
               <th class="px-4 py-2 text-left">Ukuran Mandar</th>
               <th class="px-4 py-2 text-left">Ukuran Ulos</th>
-              <th class="px-4 py-2 text-left sticky-action">Aksi</th>
+              <th class="px-4 py-2 text-left sticky-action table-action-left">Aksi</th>
             </tr>
           </thead>
           <tbody>
@@ -934,6 +934,7 @@
 </template>
 
 <script setup>
+import { TrashIcon } from "@heroicons/vue/24/outline";
 import BaseModal from "../components/Modal.vue";
 import EditBarangReady from "../components/ModalEditBarang.vue";
 import EditBarangDesc from "../components/ModalEditDesc.vue";

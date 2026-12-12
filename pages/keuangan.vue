@@ -38,7 +38,7 @@
                         <th>Divisi</th>
                         <th>Jumlah Pengeluaran</th>
                         <th>Sumber Dana</th>
-                        <th>Aksi</th>
+                        <th class="table-action-left">Aksi</th>
                     </tr>
                 </thead>
 

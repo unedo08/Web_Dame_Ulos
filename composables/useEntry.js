@@ -4,6 +4,7 @@ import Swal from "sweetalert2";
 import { transitionAfterSubmit } from "~/utils/submitTransition";
 import * as XLSX from "xlsx";
 import { useRouter } from "vue-router";
+import { showSuccessAlert } from "~/composables/useSuccessAlert";
 
 export function useEntry() {
     const { $api } = useNuxtApp();
@@ -119,12 +120,9 @@ export function useEntry() {
                 "Dijemput"
             );
 
-            Swal.fire({
-                icon: "success",
-                title: "Penjemputan Berhasil",
-                text: "Barang siap dijemput oleh pembeli",
-                timer: 2000,
-                showConfirmButton: false,
+            await showSuccessAlert({
+                title: "Penjemputan berhasil",
+                message: "Barang siap dijemput oleh pembeli.",
             });
         }
     }
@@ -272,12 +270,9 @@ export function useEntry() {
 
         await onDone?.();
 
-        Swal.fire({
-            icon: "success",
+        await showSuccessAlert({
             title: "Berhasil",
-            text: `Barang akan ${status.toUpperCase()}`,
-            timer: 2000,
-            showConfirmButton: false,
+            message: `Barang akan ${status.toUpperCase()}.`,
         });
 
         await getListBarangTemp();
@@ -529,11 +524,10 @@ export function useEntry() {
             );
 
             Swal.close();
-            Swal.fire(
-                "Ekspor Data Selesai",
-                "Laporan Anda siap disimpan ke perangkat.",
-                "success"
-            );
+            await showSuccessAlert({
+                title: "Ekspor data selesai",
+                message: "Laporan Anda siap disimpan ke perangkat.",
+            });
 
         } catch (err) {
             console.error(err);
@@ -918,6 +912,7 @@ export function useEntry() {
         }
 
         const startedAt = Date.now();
+        const itemName = selectedBarang.value.barangentry_nama;
         isSubmitting.value = true;
 
         try {
@@ -955,14 +950,7 @@ export function useEntry() {
                 modalOpen.value = false;
             });
 
-            Swal.fire({
-                title: "Sukses!",
-                text: "Berhasil Menambahkan Deskripsi",
-                icon: "success",
-                confirmButtonText: "OK",
-                timer: 3000,
-                timerProgressBar: true,
-            });
+            await showSuccessAlert({ action: "add", itemName, listName: "barang" });
 
         } catch (error) {
             console.error("Gagal meyimpan barang:", error);
@@ -1035,6 +1023,7 @@ export function useEntry() {
         }
 
         const startedAt = Date.now();
+        const itemName = selectedBarang.value.barangentry_nama;
         isSubmittingSize.value = true;
 
         try {
@@ -1088,14 +1077,7 @@ export function useEntry() {
                 modalOpen.value = false;
             });
 
-            Swal.fire({
-                title: "Sukses!",
-                text: "Berhasil Menambahkan Size",
-                icon: "success",
-                confirmButtonText: "OK",
-                timer: 3000,
-                timerProgressBar: true,
-            });
+            await showSuccessAlert({ action: "add", itemName, listName: "barang" });
 
         } catch (error) {
             console.error("Gagal menyimpan size:", error);
@@ -1184,6 +1166,7 @@ export function useEntry() {
         if (!barangId) return;
 
         const startedAt = Date.now();
+        const itemName = selectedBarang.value.barangentry_nama;
         isSubmittingStock.value = true;
         try {
             const responseEdit = await $api.post(
@@ -1200,13 +1183,7 @@ export function useEntry() {
                 }
             });
             if (responseEdit.data.code == 200) {
-                Swal.fire({
-                    title: "Berhasil!",
-                    text: "Stock Berhasil di update.",
-                    icon: "success",
-                    timer: 1500,
-                    showConfirmButton: false,
-                });
+                await showSuccessAlert({ action: "edit", itemName, listName: "barang" });
             }
 
             await getListBarangTemp();
@@ -1247,13 +1224,10 @@ export function useEntry() {
                 );
 
                 if (response.data.code === 200) {
-                    Swal.fire({
-                        title: "Berhasil!",
-                        text: `Barang telah dihapus.`,
-                        icon: "success",
-                        timer: 1500,
-                        showConfirmButton: false,
-                    });
+                    const itemName = listBarang.value.find(
+                        (barang) => String(barang.barangentry_id) === String(id)
+                    )?.barangentry_nama;
+                    await showSuccessAlert({ action: "delete", itemName, listName: "barang" });
                 }
 
                 await getListBarangTemp();

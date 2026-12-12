@@ -190,6 +190,7 @@
 import { reactive, ref, computed, watch, onMounted } from "vue";
 import { useRuntimeConfig } from "#imports";
 import Swal from "sweetalert2";
+import { showSuccessAlert } from "~/composables/useSuccessAlert";
 import { transitionAfterSubmit } from "~/utils/submitTransition";
 const { $api } = useNuxtApp();
 const props = defineProps({ visible: Boolean });
@@ -328,6 +329,7 @@ async function submitForm() {
   }
 
   const startedAt = Date.now();
+  const itemName = form.namaAkun;
   isSubmitting.value = true;
   try {
     const jenis = await $api.post(`${url.value}/api/jenisbarang`, {
@@ -427,7 +429,7 @@ async function submitForm() {
       isSubmitting.value = false;
       batalPreOrder();
     });
-    Swal.fire("Berhasil!", "Pre-order berhasil ditambahkan", "success");
+    await showSuccessAlert({ action: "add", itemName, listName: "pre-order" });
 
   } catch (err) {
     console.error(err);

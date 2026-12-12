@@ -51,7 +51,7 @@
           <th class="px-4 py-2 text-left">Harga</th>
           <th class="hidden px-4 py-2 text-left">code</th>
           <th class="hidden px-4 py-2 text-left">trx_id</th>
-          <th class="px-4 py-2 text-left">Aksi</th>
+          <th class="px-4 py-2 text-left table-action-left">Aksi</th>
         </tr>
       </thead>
       <tbody>
@@ -210,6 +210,7 @@ import ModalTambahBarang from "../components/ModalTambahBarang.vue";
 import { useRuntimeConfig } from "#imports";
 import Swal from "sweetalert2";
 import { transitionAfterSubmit } from "~/utils/submitTransition";
+import { showSuccessAlert } from "~/composables/useSuccessAlert";
 import { TrashIcon, PlusCircleIcon, InboxIcon } from "@heroicons/vue/24/outline";
 import ModalLive from "../components/ModalLive.vue";
 import ModalPreOrder from "../components/ModalPreOrder.vue";
@@ -404,6 +405,9 @@ const totalPages = computed(() => {
 });
 
 async function deleteHoldTransaction(id) {
+  const itemName = waitingList.value.find(
+    (item) => item.transaksi_id === id
+  )?.transaksi_nama_customer;
   const konfirmasi = await Swal.fire({
     title: "Yakin?",
     text: "Transaksi ini akan dihapus dari daftar hold!",
@@ -429,7 +433,7 @@ async function deleteHoldTransaction(id) {
       searchQueryPhone.value = "";
     }
 
-    Swal.fire("Berhasil", "Transaksi hold berhasil dihapus.", "success");
+    await showSuccessAlert({ action: "delete", itemName, listName: "transaksi" });
   } catch (err) {
     console.error("Gagal hapus transaksi hold:", err);
     Swal.fire("Gagal", "Tidak bisa menghapus transaksi hold", "error");
@@ -555,6 +559,7 @@ async function checkoutProcess() {
   if (!validateHargaNonZero()) return;
 
   const startedAt = Date.now();
+  const itemName = searchQueryCustomer.value;
   isLoading.value = true;
 
   const jumlahBarang = datatableItems.value.reduce(
@@ -630,8 +635,9 @@ async function checkoutProcess() {
       isLoading.value = false;
       openModalProcess.value = false;
     });
-    Swal.fire("Sukses!", "Checkout berhasil", "success");
+    const successAlert = showSuccessAlert({ action: "add", itemName, listName: "transaksi" });
     printToNewTab(transaksi, detailWithNames);
+    await successAlert;
 
     await fetchHoldTransactions();
     currentTransaksiId.value = null;
@@ -771,13 +777,14 @@ function removeItem(index) {
 
     if (itemCount === 1) {
       const item = datatableItems.value[0];
+      const customerName = searchQueryCustomer.value;
       await restoreItemStock(item);
 
       if (currentTransaksiId.value) {
         try {
           await $api.delete(
             `${url.value}/api/transaksi/${currentTransaksiId.value}`);
-          Swal.fire("Terhapus", "Transaksi berhasil dihapus.", "success");
+          await showSuccessAlert({ action: "delete", itemName: customerName, listName: "transaksi" });
         } catch (err) {
           console.error("Gagal menghapus transaksi:", err);
           Swal.fire("Gagal", "Gagal menghapus transaksi.", "error");
@@ -791,11 +798,9 @@ function removeItem(index) {
       const item = datatableItems.value[index];
       await restoreItemStock(item);
       datatableItems.value.splice(index, 1);
-      Swal.fire({
-        title: "Item Dihapus",
-        icon: "success",
-        timer: 1200,
-        showConfirmButton: false,
+      await showSuccessAlert({
+        title: "Item dihapus",
+        message: `${item.barangentry_nama} dihapus dari keranjang.`,
       });
     }
   });

@@ -184,6 +184,7 @@
 <script setup>
 import { ref, watch, onMounted } from 'vue'
 import Swal from 'sweetalert2'
+import { showSuccessAlert } from "~/composables/useSuccessAlert";
 import { transitionAfterSubmit } from '~/utils/submitTransition'
 import { useRuntimeConfig } from '#imports'
 
@@ -274,7 +275,11 @@ const uploadImage = async () => {
         }
       }
     )
-    Swal.fire("Berhasil", "Gambar berhasil diupload", "success")
+    await showSuccessAlert({
+      title: "Gambar berhasil diunggah",
+      message: "Gambar untuk pre-order {itemName} berhasil diunggah.",
+      itemName: form.value.preOrderBarang_nama_akun,
+    })
     uploadProgress.value = 0
   } catch (err) {
     Swal.fire("Error", "Upload gambar gagal", "error")
@@ -321,7 +326,10 @@ const deleteImage = async () => {
     await $api.delete(
       `${url.value}/api/pre-order-barang/${props.preorderId}/image`
     )
-    Swal.fire("Berhasil", "Gambar berhasil dihapus", "success")
+    await showSuccessAlert({
+      title: "Gambar berhasil dihapus",
+      message: "Gambar pre-order berhasil dihapus.",
+    })
     previewImage.value = null
     serverImageUrl.value = ""
   } catch (err) {
@@ -377,6 +385,7 @@ const loadData = async () => {
 const submitForm = async () => {
   if (isSubmittingEdit.value) return
   const startedAt = Date.now()
+  const itemName = form.value.preOrderBarang_nama_akun;
   isSubmittingEdit.value = true
 
   try {
@@ -441,7 +450,7 @@ const submitForm = async () => {
       emit("saved")
       closeModal()
     })
-    await Swal.fire("Berhasil", "Data berhasil disimpan!", "success")
+    await showSuccessAlert({ action: "edit", itemName, listName: "pre-order" })
   } catch (err) {
     isSubmittingEdit.value = false
     Swal.fire("Gagal", "Gagal menyimpan data!", "error")

@@ -41,7 +41,7 @@
                         <th>Jumlah Barang</th>
                         <th>Tanggal Masuk</th>
                         <th>Author</th>
-                        <th>Aksi</th>
+                        <th class="table-action-left">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -355,7 +355,7 @@
         <div v-if="isDeleteConfirmOpen" class="bk-modal-overlay" @click.self="cancelDelete">
             <div class="bk-confirm-card">
                 <div class="bk-confirm-body">
-                    <div class="bk-confirm-icon-wrap">
+                    <div class="bk-confirm-icon-wrap bk-confirm-delete-icon-wrap">
                         <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" class="bk-confirm-svg">
                             <circle cx="40" cy="40" r="34" stroke="#f87171" stroke-width="4" />
                             <line x1="40" y1="26" x2="40" y2="44" stroke="#f87171" stroke-width="4.5"

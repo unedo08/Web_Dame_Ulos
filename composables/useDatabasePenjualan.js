@@ -1,5 +1,6 @@
 import { ref, onMounted, computed, watch } from "vue";
 import Swal from "sweetalert2";
+import { showSuccessAlert } from "~/composables/useSuccessAlert";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
 
@@ -271,6 +272,9 @@ export function useDatabasePenjualan() {
     // =====================================================
 
     const deleteTransaksi = async (id) => {
+        const itemName = transaksi.value.find((trx) =>
+            trx.items.some((item) => String(item.transaksidetail_id) === String(id))
+        )?.transaksi_nama_customer;
         const result = await Swal.fire({
             title: "Hapus Data Transaksi?",
             text: "Data transaksi ini akan dihapus permanen dan tidak dapat dibatalkan.",
@@ -303,13 +307,7 @@ export function useDatabasePenjualan() {
                     // Hilangkan transaksi jika sudah tidak memiliki detail
                     .filter((trx) => trx.items.length > 0);
 
-                Swal.fire({
-                    title: "Terhapus!",
-                    text: "Data transaksi berhasil dihapus.",
-                    icon: "success",
-                    timer: 2000,
-                    showConfirmButton: false,
-                });
+                await showSuccessAlert({ action: "delete", itemName, listName: "transaksi" });
             }
         } catch (error) {
             console.error("Gagal menghapus transaksi:", error);
@@ -458,7 +456,10 @@ export function useDatabasePenjualan() {
                 `Report_Penjualan_${startDate.value}_${endDate.value}.xlsx`
             );
 
-            Swal.fire("Ekspor Data Selesai", "Laporan Anda siap disimpan ke perangkat.", "success");
+            await showSuccessAlert({
+                title: "Ekspor data selesai",
+                message: "Laporan Anda siap disimpan ke perangkat.",
+            });
         } catch (err) {
             console.error(err);
             Swal.fire("Error", "Gagal export Excel", "error");

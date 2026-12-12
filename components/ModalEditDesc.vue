@@ -113,6 +113,7 @@
 <script setup>
 import { ref, watch, onMounted } from 'vue';
 import Swal from 'sweetalert2';
+import { showSuccessAlert } from "~/composables/useSuccessAlert";
 import { transitionAfterSubmit } from '~/utils/submitTransition';
 import { useRuntimeConfig } from "#imports";
 const { $api } = useNuxtApp();
@@ -240,6 +241,7 @@ const submitForm = async () => {
   }
 
   const startedAt = Date.now();
+  const itemName = form.value.barangentry_nama;
   isSubmittingEdit.value = true;
   try {
     const payload = {
@@ -262,7 +264,7 @@ const submitForm = async () => {
       emit('saved');
       closeModal();
     });
-    await Swal.fire("Berhasil", "Data berhasil disimpan!", "success");
+    await showSuccessAlert({ action: "edit", itemName, listName: "barang" });
   } catch (err) {
     isSubmittingEdit.value = false;
     Swal.fire("Gagal", "Gagal menyimpan data!", "error");

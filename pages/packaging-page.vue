@@ -35,7 +35,7 @@
             <th class="text-left">Alamat</th>
             <th class="text-left">Status Kirim</th>
             <th class="text-left">Barang</th>
-            <th class="text-left sticky-action">Aksi</th>
+            <th class="text-left sticky-action table-action-left">Aksi</th>
           </tr>
         </thead>
 
@@ -84,10 +84,10 @@
 
             <td>
               <span
-                class="text-status px-1 py-1 rounded-full font-semibold"
+                class="status-chip text-status"
                 :class="statusChipClass(row.status_pengiriman)"
               >
-                {{ row.status_pengiriman || '-' }}
+                {{ formatStatusLabel(row.status_pengiriman) }}
               </span>
             </td>
 
@@ -236,6 +236,7 @@
 <script setup>
 import ModalEditPackaging from "../components/ModalEditPackaging.vue";
 import { usePackaging } from "~/composables/usePackaging";
+import { formatStatusLabel } from "~/utils/formatStatusLabel";
 
 const {
   searchQuery,

@@ -108,10 +108,10 @@
               <td>{{ formatCurrency(trx.transaksidetail_harga_barang) }}</td>
               <td>
                 <span
-                  class="cd-badge"
+                  class="status-chip cd-badge"
                   :class="trx.transaksidetail_status_penjualan === 1 ? 'cd-badge-closed' : 'cd-badge-open'"
                 >
-                  {{ trx.transaksidetail_status_penjualan === 1 ? 'Closed' : 'Open' }}
+                  {{ formatStatusLabel(trx.transaksidetail_status_penjualan === 1 ? 'Closed' : 'Open') }}
                 </span>
               </td>
             </tr>
@@ -161,6 +161,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { MapPinIcon } from '@heroicons/vue/24/outline'
+import { formatStatusLabel } from '~/utils/formatStatusLabel'
 
 const route  = useRoute()
 const { $api } = useNuxtApp()

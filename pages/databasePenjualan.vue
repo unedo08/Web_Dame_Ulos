@@ -38,7 +38,7 @@
             <th class="px-4 py-2 text-left">Status</th>
             <th class="px-4 py-2 text-left">Pembayaran</th>
             <th class="px-4 py-2 text-left">Catatan</th>
-            <th class="px-4 py-2 text-left sticky-action">Aksi</th>
+            <th class="px-4 py-2 text-left sticky-action table-action-left">Aksi</th>
           </tr>
         </thead>
 
@@ -86,8 +86,8 @@
               <td>{{ formatCurrency(Number(item.harga_barang) * item.jumlah_barang) }}</td>
 
               <td>
-                <span class="text-status px-2 py-1" :class="statusChipClass(item.transaksi_status)">
-                  {{ item.transaksi_status === 1 ? "Closed" : "Open" }}
+                <span class="status-chip text-status" :class="statusChipClass(item.transaksi_status)">
+                  {{ formatStatusLabel(item.transaksi_status === 1 ? "Closed" : "Open") }}
                 </span>
               </td>
 
@@ -192,6 +192,7 @@
 <script setup>
 import ViewDetailModal from "../components/ModalViewDetail.vue";
 import { useDatabasePenjualan } from "~/composables/useDatabasePenjualan";
+import { formatStatusLabel } from "~/utils/formatStatusLabel";
 
 const {
     startDate,

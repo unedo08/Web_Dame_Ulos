@@ -546,7 +546,7 @@ h3 {
 }
 
 .live-order-table td.sticky-action button,
-.live-transaction-table td.sticky-action button {
+.live-transaction-table td.sticky-action button:not(.table-action-icon-btn) {
   flex: 0 0 auto;
   white-space: nowrap;
 }
@@ -629,7 +629,7 @@ h3 {
     background: #f9fafb !important;
   }
 
-  .live-transaction-table td.sticky-action button {
+  .live-transaction-table td.sticky-action button:not(.table-action-icon-btn) {
     width: 100%;
     min-width: 0;
     padding: 5px 4px !important;

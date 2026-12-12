@@ -19,7 +19,7 @@
             <th class="pm-th">Nama Metode Pembayaran</th>
             <th class="pm-th">Terakhir Diperbaharui</th>
             <th class="pm-th pm-th-status">Status</th>
-            <th class="pm-th pm-th-aksi">Aksi</th>
+            <th class="pm-th pm-th-aksi table-action-left">Aksi</th>
           </tr>
         </thead>
         <tbody v-if="paginatedData.length > 0">
@@ -28,7 +28,7 @@
             <td class="pm-td">{{ item.carabayar_nama }}</td>
             <td class="pm-td">{{ formatDate(getDisplayDate(item)) }}</td>
             <td class="pm-td pm-td-status">
-              <span :class="['pm-chip', statusChipClass(item.carabayar_status)]">
+              <span :class="['pm-chip', 'status-chip', statusChipClass(item.carabayar_status)]">
                 {{ statusLabel(item.carabayar_status) }}
               </span>
             </td>
@@ -163,7 +163,7 @@ import { onMounted, ref } from "vue";
 import { MagnifyingGlassIcon, PencilIcon, TrashIcon } from "@heroicons/vue/24/outline";
 import { usePaymentMethod } from "@/composables/usePaymentMethod";
 import { useFocusOnOpen } from "@/composables/useFocusOnOpen";
-import { showSettingSuccessAlert } from "@/composables/useSettingSuccessAlert";
+import { showSuccessAlert } from "@/composables/useSuccessAlert";
 
 const {
   search,
@@ -201,7 +201,7 @@ async function handleSave() {
   const itemName = form.value.carabayar_nama;
   const success = await saveData();
   if (success) {
-    await showSettingSuccessAlert({
+    await showSuccessAlert({
       action: isEdit ? "edit" : "add",
       itemName,
       listName: "metode pembayaran",
@@ -231,7 +231,7 @@ async function confirmDelete(item) {
   });
   if (result.isConfirmed) {
     if (await deleteItem(item)) {
-      await showSettingSuccessAlert({
+      await showSuccessAlert({
         action: "delete",
         itemName: item.carabayar_nama,
         listName: "metode pembayaran",
